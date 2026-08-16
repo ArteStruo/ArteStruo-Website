@@ -1,0 +1,321 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===================================================================
+   ArteStruo — Digital Craftsmen — design tokens
+   Ported 1:1 from the static build so both stay visually identical.
+   =================================================================== */
+
+:root {
+  --ease: cubic-bezier(0.16, 0.84, 0.24, 1);
+  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  color-scheme: dark;
+}
+
+/* ---------- Dark theme (default) — "Night Studio" ---------- */
+:root,
+[data-theme='dark'] {
+  --bg-primary: #0a1020;
+  --bg-secondary: #111a30;
+  --bg-elevated: #182446;
+  --accent-primary: #3b7bff;
+  --accent-electric: #4e8cff;
+  --accent-cyan: #4cc8fa;
+  --silver: #c7d2e0;
+  --text-primary: #f5f8ff;
+  --text-muted: #98a5c4;
+  --border-soft: rgba(199, 210, 224, 0.14);
+  --border-strong: rgba(199, 210, 224, 0.26);
+  --card-shadow: 0 30px 80px -30px rgba(3, 10, 30, 0.65);
+  --glow: 0 0 0 1px rgba(59, 123, 255, 0.35), 0 20px 60px -15px rgba(59, 123, 255, 0.45);
+  --nav-blur-bg: rgba(17, 26, 48, 0.72);
+  --scrollbar-track: #111a30;
+  --ambient-1: rgba(59, 123, 255, 0.16);
+  --ambient-2: rgba(76, 200, 250, 0.11);
+  --ambient-3: rgba(59, 123, 255, 0.1);
+}
+
+/* ---------- Light theme — "Daylight Studio" ---------- */
+[data-theme='light'] {
+  color-scheme: light;
+  --bg-primary: #d3eefa;
+  --bg-secondary: #bfe2f3;
+  --bg-elevated: #a8d2eb;
+  --accent-primary: #1e3fd1;
+  --accent-electric: #2563eb;
+  --accent-cyan: #0b7fd1;
+  --silver: #7c8cae;
+  --text-primary: #08122a;
+  --text-muted: #3e4a6e;
+  --border-soft: rgba(20, 42, 110, 0.14);
+  --border-strong: rgba(20, 42, 110, 0.24);
+  --card-shadow: 0 30px 80px -35px rgba(15, 32, 80, 0.3);
+  --glow: 0 0 0 1px rgba(30, 63, 209, 0.28), 0 20px 60px -18px rgba(30, 63, 209, 0.38);
+  --nav-blur-bg: rgba(211, 238, 250, 0.76);
+  --scrollbar-track: #bfe2f3;
+  --ambient-1: rgba(30, 63, 209, 0.13);
+  --ambient-2: rgba(11, 127, 209, 0.11);
+  --ambient-3: rgba(30, 63, 209, 0.09);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-inter), sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  position: relative;
+  transition: background 0.5s var(--ease-soft), color 0.5s var(--ease-soft);
+}
+
+/* Ambient wash: ties every section back to the hero atmosphere */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: radial-gradient(48% 38% at 12% 8%, var(--ambient-1) 0%, transparent 68%),
+    radial-gradient(42% 34% at 92% 28%, var(--ambient-2) 0%, transparent 70%),
+    radial-gradient(50% 40% at 30% 92%, var(--ambient-3) 0%, transparent 72%),
+    radial-gradient(40% 34% at 82% 88%, var(--ambient-1) 0%, transparent 70%);
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  pointer-events: none;
+  opacity: 0.03;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--accent-primary);
+  color: #fff;
+}
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--accent-primary);
+  border-radius: 10px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-sora), sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.032em;
+  color: var(--text-primary);
+}
+
+.font-accent-italic {
+  font-family: var(--font-fraunces), serif;
+  font-style: italic;
+  font-weight: 500;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ===================== Reusable primitives ===================== */
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--silver);
+}
+.eyebrow::before {
+  content: '';
+  width: 26px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent-primary), transparent);
+}
+.eyebrow-num {
+  color: var(--accent-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.grad-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(38% 42% at 12% 8%, color-mix(in srgb, var(--accent-primary) 20%, transparent) 0%, transparent 70%),
+    radial-gradient(32% 36% at 88% 20%, color-mix(in srgb, var(--accent-cyan) 14%, transparent) 0%, transparent 70%),
+    radial-gradient(30% 34% at 50% 100%, color-mix(in srgb, var(--accent-primary) 10%, transparent) 0%, transparent 75%);
+}
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.95rem 1.9rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  overflow: hidden;
+  transition: box-shadow 0.4s var(--ease), background 0.4s var(--ease), transform 0.45s var(--ease);
+}
+.btn-primary {
+  background: #0b1220;
+  color: #fff;
+  box-shadow: 0 16px 36px -16px rgba(4, 10, 26, 0.6);
+}
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, var(--accent-electric), var(--accent-cyan));
+  opacity: 0;
+  transition: opacity 0.45s var(--ease);
+}
+.btn-primary span {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.btn-primary:hover::before {
+  opacity: 1;
+}
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 44px -14px rgba(59, 123, 255, 0.55);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+}
+.btn-ghost:hover {
+  border-color: var(--accent-primary);
+  background: color-mix(in srgb, var(--accent-primary) 8%, transparent);
+  transform: translateY(-3px);
+}
+
+.card-surface {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-soft);
+  border-radius: 28px;
+  box-shadow: var(--card-shadow);
+  transition: box-shadow 0.4s var(--ease), border-color 0.4s var(--ease), transform 0.4s var(--ease);
+}
+.card-surface:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--glow);
+}
+
+/* fragment mockups (mini browser / mobile / dashboard visuals reused across sections) */
+.fragment {
+  border-radius: 18px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+.fragment .frag-top {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.fragment .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+.fragment .frag-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fragment .bar {
+  height: 8px;
+  border-radius: 5px;
+  background: var(--border-soft);
+}
+.fragment .bar.accent {
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-cyan));
+}
+.fragment .chip {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-cyan));
+  flex-shrink: 0;
+}
+
+.stat-num {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  background: linear-gradient(120deg, var(--accent-primary), var(--accent-cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.connector svg {
+  width: 120px;
+  height: 28px;
+  overflow: visible;
+}
+.connector path {
+  fill: none;
+  stroke: url(#threadGrad);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
