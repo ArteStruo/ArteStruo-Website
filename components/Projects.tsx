@@ -1,21 +1,23 @@
 'use client';
 
 import { useRef } from 'react';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
 import { projects } from '@/lib/data';
 import RevealHeading from './RevealHeading';
 
 export default function Projects() {
   const trackRef = useRef<HTMLDivElement>(null);
 
-  const scrollByPanel = (dir: 1 | -1) => {
+  function scrollByPanel(dir: number) {
     const track = trackRef.current;
     if (!track) return;
-    const panel = track.querySelector<HTMLElement>('.proj-panel');
-    const width = (panel?.getBoundingClientRect().width ?? 600) + 28;
+    const panel = track.querySelector('.proj-panel');
+    const rect = panel ? panel.getBoundingClientRect() : null;
+    const width = (rect ? rect.width : 600) + 28;
     track.scrollBy({ left: dir * width, behavior: 'smooth' });
-  };
+  }
 
   return (
     <section id="projects" className="py-[clamp(6rem,10vw,9rem)] overflow-hidden">
@@ -38,7 +40,6 @@ export default function Projects() {
           </p>
         </motion.div>
 
-        {/* [PROJECT PLACEHOLDER — swap in real client case studies before launch] */}
         <div
           ref={trackRef}
           className="flex gap-7 overflow-x-auto pb-6 snap-x snap-mandatory"
@@ -50,44 +51,95 @@ export default function Projects() {
               className="proj-panel card-surface snap-start flex-shrink-0 grid grid-cols-1 md:grid-cols-2 gap-8 items-center p-[clamp(1.75rem,3vw,2.75rem)] min-h-[360px]"
               style={{ flexBasis: 'min(84vw, 760px)' }}
             >
-              <div className="relative h-[220px]" aria-hidden="true">
-                <div className="fragment absolute" style={{ width: 220, height: 140, top: 0, left: 0 }}>
-                  <div className="frag-top">
-                    <span className="dot" />
-                    <span className="dot" />
-                    <span className="dot" />
-                  </div>
-                  <div className="frag-body">
-                    <div className="bar accent" style={{ width: '50%' }} />
-                    <div className="bar" style={{ width: '80%' }} />
-                    <div className="bar" style={{ width: '60%' }} />
-                  </div>
-                </div>
+              {p.image ? (
                 <div
-                  className="fragment absolute"
-                  style={{ width: 90, height: 150, bottom: 0, right: '10%', borderRadius: 24 }}
+                  className="relative h-[220px] rounded-[18px] overflow-hidden"
+                  style={{ border: '1px solid var(--border-soft)' }}
                 >
-                  <div className="frag-top">
-                    <span className="dot" />
+                  <Image
+                    src={p.image}
+                    alt={p.name + ' — project screenshot'}
+                    fill
+                    sizes="(max-width: 768px) 84vw, 380px"
+                    className="object-cover"
+                  />
+                  <div
+                    className="absolute inset-0"
+                    style={{ background: 'linear-gradient(180deg, transparent 60%, rgba(3,6,16,0.35) 100%)' }}
+                  />
+                </div>
+              ) : (
+                <div className="relative h-[220px]" aria-hidden="true">
+                  <div className="fragment absolute" style={{ width: 220, height: 140, top: 0, left: 0 }}>
+                    <div className="frag-top">
+                      <span className="dot" />
+                      <span className="dot" />
+                      <span className="dot" />
+                    </div>
+                    <div className="frag-body">
+                      <div className="bar accent" style={{ width: '50%' }} />
+                      <div className="bar" style={{ width: '80%' }} />
+                      <div className="bar" style={{ width: '60%' }} />
+                    </div>
                   </div>
-                  <div className="frag-body">
-                    <div className="chip" style={{ width: 26, height: 26 }} />
-                    <div className="bar" style={{ width: '70%' }} />
+                  <div
+                    className="fragment absolute"
+                    style={{ width: 90, height: 150, bottom: 0, right: '10%', borderRadius: 24 }}
+                  >
+                    <div className="frag-top">
+                      <span className="dot" />
+                    </div>
+                    <div className="frag-body">
+                      <div className="chip" style={{ width: 26, height: 26 }} />
+                      <div className="bar" style={{ width: '70%' }} />
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
+
               <div>
-                <p className="font-mono text-[0.78rem] tracking-[0.1em] uppercase" style={{ color: 'var(--accent-primary)' }}>
+                <p
+                  className="font-mono text-[0.78rem] tracking-[0.1em] uppercase"
+                  style={{ color: 'var(--accent-primary)' }}
+                >
                   {p.meta}
                 </p>
-                <h3 className="mt-2 text-[clamp(1.4rem,2.4vw,1.9rem)]">{p.name}</h3>
-                <p className="mt-3 text-text-muted">{p.outcome}</p>
+
+                <div className="flex items-center gap-2 mt-2">
+                  <h3 className="text-[clamp(1.4rem,2.4vw,1.9rem)]">
+                    {p.name}
+                  </h3>
+
+                  {p.url ? (
+                    <a
+                      href={p.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={'Visit ' + p.name}
+                      className="inline-flex items-center justify-center w-7 h-7 rounded-full transition-colors duration-300 hover:text-white"
+                      style={{
+                        border: '1px solid var(--border-soft)',
+                        color: 'var(--text-muted)',
+                      }}
+                    >
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
+                  ) : null}
+                </div>
+
+                <p className="mt-3 text-text-muted">
+                  {p.outcome}
+                </p>
+
                 <div className="flex flex-wrap gap-2 mt-4">
                   {p.tags.map((tag) => (
                     <span
                       key={tag}
                       className="font-mono text-[0.72rem] tracking-[0.05em] px-3 py-[0.35rem] rounded-full"
-                      style={{ border: '1px solid var(--border-soft)', color: 'var(--text-muted)' }}
+                      style={{
+                        border: '1px solid var(--border-soft)',
+                        color: 'var(--text-muted)',
+                      }}
                     >
                       {tag}
                     </span>
@@ -107,6 +159,7 @@ export default function Projects() {
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
+
           <button
             onClick={() => scrollByPanel(1)}
             aria-label="Next project"

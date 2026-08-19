@@ -93,6 +93,8 @@ export interface ProjectItem {
   meta: string;
   outcome: string;
   tags: string[];
+  image?: string;
+  url?: string;
 }
 
 // [PLACEHOLDER — swap in real client case studies before launch]
@@ -110,6 +112,8 @@ export const projects: ProjectItem[] = [
     outcome:
       'A full online ordering experience for an authentic Sri Lankan kitchen — live menu, real-time order tracking, and a rewards program that turns first-time orders into repeat customers.',
     tags: ['Restaurant Website', 'Online Ordering', 'Loyalty Program'],
+    image: '/projects/ceylon-curry-pot.png',
+    url: 'https://ceyloncurrypot.lk',
   },
   {
     name: 'DJ Lidan',
@@ -117,6 +121,8 @@ export const projects: ProjectItem[] = [
     outcome:
       "A cinematic home base for Sri Lanka's progressive house scene — mixes, live dates, and a gallery built to book shows, not just look good.",
     tags: ['Business Website', 'Artist Site', 'Booking'],
+    image: '/projects/dj-lidan.png',
+    url: 'https://lidanmusic.com',
   },
 ];
 
