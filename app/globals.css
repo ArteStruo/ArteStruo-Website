@@ -244,14 +244,28 @@ h4 {
 }
 
 /* fragment mockups (mini browser / mobile / dashboard visuals reused across sections) */
-.fragment {
+.fragment,
+.fragment-glass {
   border-radius: 18px;
+  overflow: hidden;
+}
+.fragment {
   background: var(--bg-elevated);
   border: 1px solid var(--border-soft);
   box-shadow: var(--card-shadow);
-  overflow: hidden;
 }
-.fragment .frag-top {
+/* Richer glass treatment for compositions that need real presence next to
+   the hero (used in About) — backdrop blur + colored glow instead of a
+   flat solid fill, so the fragments don't read as dull by comparison. */
+.fragment-glass {
+  background: color-mix(in srgb, var(--bg-elevated) 70%, transparent);
+  border: 1px solid var(--border-strong);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--glow);
+}
+.fragment .frag-top,
+.fragment-glass .frag-top {
   height: 26px;
   display: flex;
   align-items: center;
@@ -259,27 +273,32 @@ h4 {
   padding: 0 12px;
   border-bottom: 1px solid var(--border-soft);
 }
-.fragment .dot {
+.fragment .dot,
+.fragment-glass .dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--border-strong);
 }
-.fragment .frag-body {
+.fragment .frag-body,
+.fragment-glass .frag-body {
   padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.fragment .bar {
+.fragment .bar,
+.fragment-glass .bar {
   height: 8px;
   border-radius: 5px;
   background: var(--border-soft);
 }
-.fragment .bar.accent {
+.fragment .bar.accent,
+.fragment-glass .bar.accent {
   background: linear-gradient(90deg, var(--accent-primary), var(--accent-cyan));
 }
-.fragment .chip {
+.fragment .chip,
+.fragment-glass .chip {
   width: 34px;
   height: 34px;
   border-radius: 9px;

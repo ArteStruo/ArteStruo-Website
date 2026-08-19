@@ -3,6 +3,13 @@
 import { motion } from 'framer-motion';
 import { pillars } from '@/lib/data';
 import RevealHeading from './RevealHeading';
+import CountUp from './CountUp';
+
+const STATS = [
+  { count: 180, suffix: '+', label: 'Projects Delivered' },
+  { count: 98, suffix: '%', label: 'Client Satisfaction' },
+  { count: 9, suffix: '+', label: 'Industries Served' },
+];
 
 export default function Proof() {
   return (
@@ -30,6 +37,33 @@ export default function Proof() {
             Built on trust, not just deliverables.
           </RevealHeading>
         </motion.div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-14 pb-14" style={{ borderBottom: '1px solid var(--border-soft)' }}>
+          {STATS.map((s, i) => (
+            <motion.div
+              key={s.label}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.6, delay: i * 0.08, ease: [0.16, 0.84, 0.24, 1] }}
+              className="text-center sm:text-left"
+            >
+              <div
+                className="font-mono font-semibold text-[clamp(2.6rem,5vw,4rem)]"
+                style={{
+                  fontVariantNumeric: 'tabular-nums',
+                  background: 'linear-gradient(120deg, var(--accent-primary), var(--accent-cyan))',
+                  WebkitBackgroundClip: 'text',
+                  backgroundClip: 'text',
+                  color: 'transparent',
+                }}
+              >
+                <CountUp end={s.count} suffix={s.suffix} />
+              </div>
+              <div className="mt-1 text-text-muted text-[0.92rem] tracking-[0.03em]">{s.label}</div>
+            </motion.div>
+          ))}
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
           {pillars.map((p, i) => (
