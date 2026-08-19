@@ -1,51 +1,48 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import {
-  motion,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
-  ArrowUpRight,
+  BarChart3,
   Code2,
-  Layers3,
-  Sparkles,
-  Smartphone,
+  Globe2,
+  PenTool,
+  Rocket,
 } from 'lucide-react';
-import CountUp from './CountUp';
 
-const WORDS = [
-  'Websites',
-  'Applications',
-  'Platforms',
-  'Experiences',
+const WORDS = ['business.', 'brand.', 'platform.', 'future.'];
+
+const TRUSTED_BY = [
+  { name: 'Lidan Music' },
+  { name: 'Ceylon Curry Pot' },
 ];
+
+// The dark, atmospheric scene this hero renders is intentionally independent
+// of the site's light/dark toggle (same idea as the "Craft" WebGL section) —
+// hardcoded here rather than pulled from theme tokens so it never washes out
+// in light mode.
+const SCENE_BG = '#060912';
 
 function useRotatingWord() {
   const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(true);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    const reduceMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-
     if (reduceMotion) return;
 
-    const interval = window.setInterval(() => {
+    const interval = setInterval(() => {
       setVisible(false);
 
-      window.setTimeout(() => {
-        setIndex((current) => (current + 1) % WORDS.length);
+      setTimeout(() => {
+        setIndex((i) => (i + 1) % WORDS.length);
         setVisible(true);
       }, 350);
-    }, 2600);
+    }, 2800);
 
-    return () => window.clearInterval(interval);
-  }, []);
+    return () => clearInterval(interval);
+  }, [reduceMotion]);
 
   return {
     word: WORDS[index],
@@ -54,570 +51,491 @@ function useRotatingWord() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Hero Visual                                                                */
+/* Floating glass card                                                        */
 /* -------------------------------------------------------------------------- */
 
-function HeroVisual() {
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const smoothX = useSpring(mouseX, {
-    stiffness: 80,
-    damping: 22,
-    mass: 0.5,
-  });
-
-  const smoothY = useSpring(mouseY, {
-    stiffness: 80,
-    damping: 22,
-    mass: 0.5,
-  });
-
-  const rotateX = useTransform(smoothY, [-300, 300], [7, -7]);
-  const rotateY = useTransform(smoothX, [-300, 300], [-7, 7]);
-
-  const handleMouseMove = (
-    event: React.MouseEvent<HTMLDivElement>
-  ) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-
-    const x =
-      event.clientX -
-      (rect.left + rect.width / 2);
-
-    const y =
-      event.clientY -
-      (rect.top + rect.height / 2);
-
-    mouseX.set(x);
-    mouseY.set(y);
-  };
-
-  const handleMouseLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
-  };
+function FloatingCard({
+  icon,
+  title,
+  description,
+  position,
+  delay = 0,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  position: string;
+  delay?: number;
+}) {
+  const shouldReduceMotion = useReducedMotion();
 
   return (
-    <div
-      className="relative w-full h-[clamp(400px,46vw,590px)] flex items-center justify-center"
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      aria-hidden="true"
+    <motion.div
+      className={`absolute ${position} z-30`}
+      initial={{ opacity: 0, y: 20, scale: 0.95 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true }}
+      transition={{
+        duration: 0.8,
+        delay,
+        ease: [0.16, 0.84, 0.24, 1],
+      }}
     >
-      {/* ------------------------------------------------------------------ */}
-      {/* Ambient glow                                                       */}
-      {/* ------------------------------------------------------------------ */}
-
       <motion.div
-        className="absolute w-[65%] aspect-square rounded-full pointer-events-none"
+        animate={shouldReduceMotion ? undefined : { y: [0, -7, 0] }}
+        transition={{
+          duration: 5,
+          repeat: Infinity,
+          ease: 'easeInOut',
+          delay,
+        }}
+        className="w-[150px] md:w-[170px] rounded-2xl p-4"
         style={{
           background:
-            'radial-gradient(circle, rgba(37,99,235,0.28) 0%, rgba(37,99,235,0.08) 42%, transparent 72%)',
-          filter: 'blur(45px)',
+            'linear-gradient(145deg, rgba(19,27,50,0.88), rgba(7,11,24,0.72))',
+          border: '1px solid rgba(126,157,255,0.22)',
+          boxShadow:
+            '0 25px 70px -25px rgba(35,70,180,0.55), inset 0 1px 0 rgba(255,255,255,0.08)',
+          backdropFilter: 'blur(18px)',
         }}
-        animate={{
-          scale: [1, 1.1, 1],
-          opacity: [0.55, 0.85, 0.55],
+      >
+        <div className="flex items-center gap-2">
+          <div
+            className="w-8 h-8 rounded-lg flex items-center justify-center"
+            style={{
+              background:
+                'linear-gradient(135deg, rgba(58,111,255,0.22), rgba(113,78,255,0.16))',
+              border: '1px solid rgba(103,140,255,0.22)',
+            }}
+          >
+            {icon}
+          </div>
+
+          <span
+            className="text-[0.7rem] font-medium"
+            style={{ color: '#F4F7FF' }}
+          >
+            {title}
+          </span>
+        </div>
+
+        <p
+          className="mt-3 text-[0.68rem] leading-relaxed"
+          style={{ color: 'rgba(190,201,224,0.68)' }}
+        >
+          {description}
+        </p>
+
+        <div
+          className="mt-3 h-[2px] rounded-full overflow-hidden"
+          style={{
+            background: 'rgba(255,255,255,0.08)',
+          }}
+        >
+          <motion.div
+            className="h-full rounded-full"
+            style={{
+              width: shouldReduceMotion ? '62%' : '68%',
+              background:
+                'linear-gradient(90deg, #3B7BFF, #7168FF)',
+            }}
+            animate={
+              shouldReduceMotion
+                ? undefined
+                : { width: ['45%', '78%', '58%', '72%'] }
+            }
+            transition={{
+              duration: 4,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          />
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Laptop                                                                     */
+/* -------------------------------------------------------------------------- */
+
+function LaptopVisual() {
+  const shouldReduceMotion = useReducedMotion();
+
+  return (
+    <div className="absolute inset-0 flex items-center justify-center">
+      {/* Large atmospheric glow */}
+      <motion.div
+        className="absolute rounded-full"
+        style={{
+          width: '78%',
+          aspectRatio: '1',
+          background:
+            'radial-gradient(circle, rgba(71,82,255,0.32) 0%, rgba(42,74,220,0.12) 38%, transparent 70%)',
+          filter: 'blur(20px)',
         }}
+        animate={
+          shouldReduceMotion
+            ? undefined
+            : { scale: [1, 1.06, 1], opacity: [0.65, 0.9, 0.65] }
+        }
         transition={{
-          duration: 6,
+          duration: 7,
           repeat: Infinity,
           ease: 'easeInOut',
         }}
       />
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Main composition                                                   */}
-      {/* ------------------------------------------------------------------ */}
+      {/* Huge glowing arc */}
+      <motion.div
+        className="absolute rounded-full"
+        style={{
+          width: '88%',
+          aspectRatio: '1',
+          border: '1px solid rgba(92,105,255,0.2)',
+          boxShadow:
+            '0 0 80px rgba(65,74,255,0.08), inset 0 0 80px rgba(65,74,255,0.04)',
+        }}
+        animate={shouldReduceMotion ? undefined : { rotate: 360 }}
+        transition={{
+          duration: 45,
+          repeat: Infinity,
+          ease: 'linear',
+        }}
+      />
 
       <motion.div
-        className="relative w-[min(500px,92%)] aspect-square"
+        className="absolute rounded-full"
         style={{
-          rotateX,
-          rotateY,
-          transformPerspective: 1200,
+          width: '67%',
+          aspectRatio: '1',
+          border: '1px solid rgba(101,119,255,0.18)',
+        }}
+        animate={shouldReduceMotion ? undefined : { rotate: -360 }}
+        transition={{
+          duration: 35,
+          repeat: Infinity,
+          ease: 'linear',
+        }}
+      />
+
+      {/* Orbital dots */}
+      <motion.div
+        className="absolute w-3 h-3 rounded-full"
+        style={{
+          top: '16%',
+          right: '21%',
+          background: '#7186FF',
+          boxShadow: '0 0 20px #5A6FFF',
+        }}
+        animate={
+          shouldReduceMotion
+            ? undefined
+            : { y: [0, -10, 0], opacity: [0.55, 1, 0.55] }
+        }
+        transition={{
+          duration: 4,
+          repeat: Infinity,
+        }}
+      />
+
+      <motion.div
+        className="absolute w-2 h-2 rounded-full"
+        style={{
+          left: '16%',
+          top: '45%',
+          background: '#4CC8FA',
+          boxShadow: '0 0 18px #4CC8FA',
+        }}
+        animate={shouldReduceMotion ? undefined : { scale: [1, 1.5, 1] }}
+        transition={{
+          duration: 3,
+          repeat: Infinity,
+        }}
+      />
+
+      {/* Laptop assembly */}
+      <motion.div
+        className="relative z-10 w-[72%] max-w-[570px]"
+        initial={{
+          opacity: 0,
+          y: 40,
+          rotateX: 8,
+        }}
+        whileInView={{
+          opacity: 1,
+          y: 0,
+          rotateX: 0,
+        }}
+        viewport={{ once: true }}
+        transition={{
+          duration: 1.1,
+          ease: [0.16, 0.84, 0.24, 1],
+        }}
+        style={{
+          perspective: '1200px',
         }}
       >
-        {/* -------------------------------------------------------------- */}
-        {/* Outer orbit                                                     */}
-        {/* -------------------------------------------------------------- */}
-
+        {/* Laptop screen */}
         <motion.div
-          className="absolute inset-[2%] rounded-full"
+          className="relative mx-auto rounded-[14px] p-[7px]"
           style={{
-            border:
-              '1px solid rgba(96,165,250,0.22)',
-            transform: 'rotateX(68deg)',
-          }}
-          animate={{
-            rotateZ: 360,
-          }}
-          transition={{
-            duration: 26,
-            repeat: Infinity,
-            ease: 'linear',
-          }}
-        />
-
-        {/* -------------------------------------------------------------- */}
-        {/* Inner orbit                                                     */}
-        {/* -------------------------------------------------------------- */}
-
-        <motion.div
-          className="absolute inset-[13%] rounded-full"
-          style={{
-            border:
-              '1px solid rgba(59,130,246,0.28)',
-            transform:
-              'rotateX(68deg) rotateY(16deg)',
-          }}
-          animate={{
-            rotateZ: -360,
-          }}
-          transition={{
-            duration: 19,
-            repeat: Infinity,
-            ease: 'linear',
-          }}
-        />
-
-        {/* -------------------------------------------------------------- */}
-        {/* Vertical orbit                                                  */}
-        {/* -------------------------------------------------------------- */}
-
-        <motion.div
-          className="absolute inset-[18%] rounded-full"
-          style={{
-            border:
-              '1px dashed rgba(147,197,253,0.18)',
-            transform: 'rotateY(70deg)',
-          }}
-          animate={{
-            rotateZ: 360,
-          }}
-          transition={{
-            duration: 30,
-            repeat: Infinity,
-            ease: 'linear',
-          }}
-        />
-
-        {/* -------------------------------------------------------------- */}
-        {/* Orbit particles                                                 */}
-        {/* -------------------------------------------------------------- */}
-
-        <motion.span
-          className="absolute w-2.5 h-2.5 rounded-full bg-blue-300"
-          style={{
-            top: '7%',
-            left: '48%',
+            width: '100%',
+            aspectRatio: '16 / 10',
+            background:
+              'linear-gradient(145deg, #30384A, #0C101A 55%, #242B3B)',
+            border: '1px solid rgba(255,255,255,0.13)',
             boxShadow:
-              '0 0 22px rgba(96,165,250,0.95)',
+              '0 35px 80px -25px rgba(0,0,0,0.9), 0 0 70px rgba(57,86,255,0.18)',
+            // perspective lives here as its own property; rotateX is a motion
+            // value below instead of baked into a static transform string,
+            // since framer-motion owns `transform` on animated elements and
+            // would otherwise silently drop a hand-written one.
+            perspective: 1000,
           }}
-          animate={{
-            y: [0, -12, 0],
-            opacity: [0.55, 1, 0.55],
-          }}
+          initial={{ rotateX: 3 }}
+          animate={
+            shouldReduceMotion
+              ? { rotateX: 3 }
+              : { y: [0, -4, 0], rotateX: 3 }
+          }
           transition={{
-            duration: 3,
+            duration: 6,
             repeat: Infinity,
             ease: 'easeInOut',
           }}
-        />
-
-        <motion.span
-          className="absolute w-2 h-2 rounded-full bg-blue-400"
-          style={{
-            right: '8%',
-            top: '44%',
-            boxShadow:
-              '0 0 18px rgba(59,130,246,0.9)',
-          }}
-          animate={{
-            x: [0, 9, 0],
-            y: [0, -7, 0],
-          }}
-          transition={{
-            duration: 4.5,
-            repeat: Infinity,
-            ease: 'easeInOut',
-            delay: 0.5,
-          }}
-        />
-
-        <motion.span
-          className="absolute w-2.5 h-2.5 rounded-full bg-sky-200"
-          style={{
-            left: '12%',
-            bottom: '25%',
-            boxShadow:
-              '0 0 20px rgba(125,211,252,0.8)',
-          }}
-          animate={{
-            x: [0, -8, 0],
-            y: [0, 10, 0],
-          }}
-          transition={{
-            duration: 5,
-            repeat: Infinity,
-            ease: 'easeInOut',
-            delay: 1,
-          }}
-        />
-
-        {/* ---------------------------------------------------------------- */}
-        {/* Connection paths                                                 */}
-        {/* ---------------------------------------------------------------- */}
-
-        <svg
-          className="absolute inset-0 w-full h-full pointer-events-none"
-          viewBox="0 0 500 500"
-          fill="none"
         >
-          <motion.path
-            d="M72 330 C150 210 180 155 250 250 C315 340 360 330 425 170"
-            stroke="rgba(96,165,250,0.30)"
-            strokeWidth="1"
-            strokeDasharray="5 8"
-            animate={{
-              strokeDashoffset: [0, -80],
-            }}
-            transition={{
-              duration: 8,
-              repeat: Infinity,
-              ease: 'linear',
-            }}
-          />
-
-          <motion.path
-            d="M85 135 C175 190 190 340 270 300 C350 260 360 145 420 110"
-            stroke="rgba(147,197,253,0.18)"
-            strokeWidth="1"
-            strokeDasharray="4 10"
-            animate={{
-              strokeDashoffset: [0, 100],
-            }}
-            transition={{
-              duration: 10,
-              repeat: Infinity,
-              ease: 'linear',
-            }}
-          />
-
-          <motion.circle
-            cx="250"
-            cy="250"
-            r="108"
-            stroke="rgba(59,130,246,0.10)"
-            strokeWidth="1"
-            strokeDasharray="2 10"
-            animate={{
-              rotate: 360,
-            }}
-            transition={{
-              duration: 14,
-              repeat: Infinity,
-              ease: 'linear',
-            }}
+          {/* Camera */}
+          <div
+            className="absolute left-1/2 -translate-x-1/2 top-[3px] w-8 h-[3px] rounded-full"
             style={{
-              transformOrigin: '250px 250px',
+              background: '#060810',
             }}
           />
-        </svg>
 
-        {/* ---------------------------------------------------------------- */}
-        {/* Floating Build fragment                                          */}
-        {/* ---------------------------------------------------------------- */}
+          {/* Browser screen */}
+          <div
+            className="relative w-full h-full overflow-hidden rounded-[9px]"
+            style={{
+              background:
+                'linear-gradient(145deg, #0C1222 0%, #080D19 100%)',
+            }}
+          >
+            {/* Browser header */}
+            <div
+              className="h-[12%] flex items-center px-3 md:px-5 gap-2"
+              style={{
+                borderBottom: '1px solid rgba(255,255,255,0.07)',
+                background: 'rgba(255,255,255,0.015)',
+              }}
+            >
+              <div className="flex gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-white/20" />
+                <span className="w-1.5 h-1.5 rounded-full bg-white/20" />
+                <span className="w-1.5 h-1.5 rounded-full bg-white/20" />
+              </div>
 
-        <motion.div
-          className="absolute left-[2%] top-[27%] w-[118px] p-3 rounded-2xl"
-          style={{
-            background:
-              'rgba(8,18,38,0.62)',
-            border:
-              '1px solid rgba(147,197,253,0.18)',
-            backdropFilter: 'blur(16px)',
-            boxShadow:
-              '0 20px 50px rgba(0,0,0,0.25)',
-          }}
-          animate={{
-            y: [0, -9, 0],
-            rotate: [-2, 0, -2],
-          }}
-          transition={{
-            duration: 5.5,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-        >
-          <div className="flex items-center gap-2 mb-3">
-            <Code2 className="w-3.5 h-3.5 text-blue-300" />
-
-            <span className="text-[9px] uppercase tracking-[0.16em] text-white/50">
-              Build
-            </span>
-          </div>
-
-          <div className="space-y-1.5">
-            <div className="h-1.5 rounded-full bg-blue-400/70 w-[72%]" />
-            <div className="h-1.5 rounded-full bg-white/10 w-[88%]" />
-            <div className="h-1.5 rounded-full bg-white/10 w-[56%]" />
-          </div>
-        </motion.div>
-
-        {/* ---------------------------------------------------------------- */}
-        {/* Floating Design fragment                                         */}
-        {/* ---------------------------------------------------------------- */}
-
-        <motion.div
-          className="absolute right-[2%] top-[21%] w-[128px] p-3 rounded-2xl"
-          style={{
-            background:
-              'rgba(8,18,38,0.62)',
-            border:
-              '1px solid rgba(147,197,253,0.18)',
-            backdropFilter: 'blur(16px)',
-            boxShadow:
-              '0 20px 50px rgba(0,0,0,0.25)',
-          }}
-          animate={{
-            y: [0, 10, 0],
-            rotate: [2, 0, 2],
-          }}
-          transition={{
-            duration: 6.2,
-            repeat: Infinity,
-            ease: 'easeInOut',
-            delay: 0.6,
-          }}
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <Layers3 className="w-3.5 h-3.5 text-blue-300" />
-
-              <span className="text-[9px] uppercase tracking-[0.16em] text-white/50">
-                Design
-              </span>
+              <div
+                className="ml-auto flex gap-3 text-[5px] md:text-[7px]"
+                style={{
+                  color: 'rgba(255,255,255,0.45)',
+                }}
+              >
+                <span>Home</span>
+                <span>Work</span>
+                <span>About</span>
+                <span>Contact</span>
+              </div>
             </div>
 
-            <Sparkles className="w-3 h-3 text-blue-300" />
-          </div>
+            {/* Website content */}
+            <div className="relative h-[88%] p-[8%]">
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'radial-gradient(circle at 75% 40%, rgba(62,91,255,0.25), transparent 38%)',
+                }}
+              />
 
-          <div className="flex items-end gap-1.5 h-10">
-            {[35, 52, 42, 75, 58, 90].map(
-              (height, index) => (
-                <motion.span
-                  key={index}
-                  className="flex-1 rounded-t-sm bg-gradient-to-t from-blue-600 to-blue-300"
+              <div className="relative z-10">
+                <div
+                  className="text-[6px] md:text-[8px] uppercase tracking-[0.25em]"
                   style={{
-                    height: `${height}%`,
+                    color: '#6689FF',
                   }}
-                  animate={{
-                    height: [
-                      `${height}%`,
-                      `${Math.max(
-                        25,
-                        height - 18
-                      )}%`,
-                      `${height}%`,
-                    ],
+                >
+                  Digital Experience
+                </div>
+
+                <div
+                  className="mt-2 text-[17px] md:text-[27px] font-semibold leading-[0.95]"
+                  style={{
+                    color: '#F8FAFF',
+                    letterSpacing: '-0.05em',
                   }}
-                  transition={{
-                    duration:
-                      2.5 + index * 0.2,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                    delay: index * 0.08,
+                >
+                  Bold ideas.
+                  <br />
+                  Digital impact.
+                </div>
+
+                <div
+                  className="mt-3 w-[55%] text-[5px] md:text-[7px] leading-relaxed"
+                  style={{
+                    color: 'rgba(210,220,240,0.55)',
+                  }}
+                >
+                  Beautiful digital products designed to help ambitious
+                  businesses move forward.
+                </div>
+
+                <div
+                  className="mt-4 w-16 md:w-20 h-5 md:h-6 rounded-full flex items-center justify-center text-[5px] md:text-[6px]"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, #3D6EFF, #6558FF)',
+                    color: '#fff',
+                  }}
+                >
+                  Explore Project
+                </div>
+              </div>
+
+              {/* Fake visual on website */}
+              <div
+                className="absolute right-[8%] bottom-[10%] w-[37%] h-[54%] rounded-lg"
+                style={{
+                  background:
+                    'linear-gradient(145deg, rgba(64,93,255,0.25), rgba(20,27,55,0.65))',
+                  border: '1px solid rgba(119,140,255,0.2)',
+                  transform: 'rotate(-5deg)',
+                  boxShadow: '0 20px 40px rgba(0,0,0,0.35)',
+                }}
+              >
+                <div
+                  className="absolute w-[60%] h-[60%] rounded-full"
+                  style={{
+                    top: '20%',
+                    left: '20%',
+                    background:
+                      'radial-gradient(circle, rgba(92,113,255,0.8), transparent 70%)',
+                    filter: 'blur(10px)',
                   }}
                 />
-              )
-            )}
+              </div>
+            </div>
           </div>
         </motion.div>
 
-        {/* ---------------------------------------------------------------- */}
-        {/* Floating Experience fragment                                    */}
-        {/* ---------------------------------------------------------------- */}
-
-        <motion.div
-          className="absolute left-[8%] bottom-[12%] w-[126px] p-3 rounded-2xl"
+        {/* Laptop keyboard/base */}
+        <div
+          className="relative mx-auto -mt-[1px]"
           style={{
+            width: '108%',
+            left: '-4%',
+            height: '22px',
             background:
-              'rgba(8,18,38,0.62)',
-            border:
-              '1px solid rgba(147,197,253,0.18)',
-            backdropFilter: 'blur(16px)',
-            boxShadow:
-              '0 20px 50px rgba(0,0,0,0.25)',
-          }}
-          animate={{
-            y: [0, 8, 0],
-          }}
-          transition={{
-            duration: 6,
-            repeat: Infinity,
-            ease: 'easeInOut',
-            delay: 1,
-          }}
-        >
-          <div className="flex items-center gap-2 mb-2">
-            <Smartphone className="w-3.5 h-3.5 text-blue-300" />
-
-            <span className="text-[9px] uppercase tracking-[0.16em] text-white/50">
-              Experience
-            </span>
-          </div>
-
-          <div className="text-white text-xs font-medium">
-            Mobile + Web
-          </div>
-
-          <div className="mt-2 h-1 rounded-full bg-white/10 overflow-hidden">
-            <motion.div
-              className="h-full rounded-full bg-blue-400"
-              animate={{
-                width: [
-                  '35%',
-                  '88%',
-                  '55%',
-                  '92%',
-                ],
-              }}
-              transition={{
-                duration: 5,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-            />
-          </div>
-        </motion.div>
-
-        {/* ---------------------------------------------------------------- */}
-        {/* Central ArteStruo object                                         */}
-        {/* ---------------------------------------------------------------- */}
-
-        <motion.div
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-          animate={{
-            y: [0, -8, 0],
-          }}
-          transition={{
-            duration: 6,
-            repeat: Infinity,
-            ease: 'easeInOut',
+              'linear-gradient(180deg, #4A5160 0%, #171C27 42%, #080B12 100%)',
+            borderRadius: '0 0 14px 14px',
+            border: '1px solid rgba(255,255,255,0.1)',
+            boxShadow: '0 20px 35px rgba(0,0,0,0.55)',
+            transform: 'perspective(500px) rotateX(-8deg)',
           }}
         >
           <div
-            className="relative w-[190px] h-[190px] md:w-[220px] md:h-[220px] rounded-full flex items-center justify-center"
+            className="absolute left-1/2 -translate-x-1/2 top-2 w-[18%] h-[7px] rounded-full"
             style={{
-              background:
-                'radial-gradient(circle at 35% 30%, rgba(59,130,246,0.38), rgba(7,15,31,0.96) 62%)',
-              border:
-                '1px solid rgba(147,197,253,0.30)',
-              boxShadow:
-                '0 0 90px rgba(37,99,235,0.24), inset 0 0 55px rgba(59,130,246,0.08)',
+              background: 'rgba(255,255,255,0.07)',
             }}
-          >
-            {/* Core light */}
-            <motion.div
-              className="absolute inset-[18%] rounded-full"
-              style={{
-                background:
-                  'radial-gradient(circle, rgba(59,130,246,0.32), transparent 68%)',
-                filter: 'blur(18px)',
-              }}
-              animate={{
-                scale: [1, 1.12, 1],
-                opacity: [0.55, 0.9, 0.55],
-              }}
-              transition={{
-                duration: 3.5,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-            />
+          />
+        </div>
 
-            {/* Rotating mark */}
-            <motion.div
-              className="relative w-14 h-14"
-              animate={{
-                rotate: 360,
-              }}
-              transition={{
-                duration: 18,
-                repeat: Infinity,
-                ease: 'linear',
-              }}
-            >
-              <div
-                className="absolute inset-0 rounded-[17px]"
-                style={{
-                  border:
-                    '1px solid rgba(147,197,253,0.65)',
-                }}
-              />
-
-              <div
-                className="absolute inset-[9px] rounded-[10px]"
-                style={{
-                  background:
-                    'linear-gradient(135deg, rgba(37,99,235,0.75), rgba(147,197,253,0.18))',
-                  border:
-                    '1px solid rgba(191,219,254,0.3)',
-                }}
-              />
-
-              <div
-                className="absolute inset-[18px] rounded-full"
-                style={{
-                  background: '#93C5FD',
-                  boxShadow:
-                    '0 0 20px rgba(147,197,253,0.8)',
-                }}
-              />
-            </motion.div>
-
-            {/* Core label */}
-            <div className="absolute bottom-[24%] flex flex-col items-center">
-              <span className="text-[10px] uppercase tracking-[0.28em] text-white/55">
-                ArteStruo
-              </span>
-
-              <span className="mt-1 text-[8px] uppercase tracking-[0.20em] text-blue-300/75">
-                Digital Craft
-              </span>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* ---------------------------------------------------------------- */}
-        {/* Floating arrow                                                    */}
-        {/* ---------------------------------------------------------------- */}
-
-        <motion.div
-          className="absolute right-[15%] bottom-[13%] w-12 h-12 rounded-full flex items-center justify-center"
+        {/* Base shadow */}
+        <div
+          className="mx-auto mt-3 rounded-full"
           style={{
+            width: '105%',
+            height: '14px',
             background:
-              'rgba(8,18,38,0.80)',
-            border:
-              '1px solid rgba(147,197,253,0.26)',
-            backdropFilter: 'blur(14px)',
-            boxShadow:
-              '0 15px 40px rgba(0,0,0,0.28)',
+              'radial-gradient(ellipse, rgba(48,75,255,0.32), transparent 70%)',
+            filter: 'blur(8px)',
           }}
-          animate={{
-            y: [0, -12, 0],
-            rotate: [0, 8, 0],
-          }}
-          transition={{
-            duration: 4.8,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-        >
-          <ArrowUpRight className="w-4 h-4 text-blue-300" />
-        </motion.div>
+        />
+      </motion.div>
+
+      {/* Floating cards */}
+      <FloatingCard
+        icon={<BarChart3 className="w-4 h-4 text-[#7792FF]" />}
+        title="Strategy"
+        description="Research. Analyze. Plan the right path."
+        position="left-[1%] top-[24%]"
+        delay={0.35}
+      />
+
+      <FloatingCard
+        icon={<PenTool className="w-4 h-4 text-[#7792FF]" />}
+        title="Design"
+        description="Clean. Modern. User focused."
+        position="right-[0%] top-[17%]"
+        delay={0.5}
+      />
+
+      <FloatingCard
+        icon={<Code2 className="w-4 h-4 text-[#7792FF]" />}
+        title="Clean Code"
+        description="Scalable. Fast. Built to perform."
+        position="left-[5%] bottom-[16%]"
+        delay={0.65}
+      />
+
+      <FloatingCard
+        icon={<Rocket className="w-4 h-4 text-[#7792FF]" />}
+        title="Launch"
+        description="Test. Optimize. Go live."
+        position="right-[2%] bottom-[15%]"
+        delay={0.8}
+      />
+
+      {/* Small floating icons */}
+      <motion.div
+        className="absolute z-30 right-[39%] top-[10%] w-12 h-12 rounded-xl flex items-center justify-center"
+        style={{
+          background: 'rgba(14,21,39,0.85)',
+          border: '1px solid rgba(120,150,255,0.25)',
+          boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
+          backdropFilter: 'blur(12px)',
+        }}
+        animate={
+          shouldReduceMotion ? undefined : { y: [0, -9, 0], rotate: [0, 2, 0] }
+        }
+        transition={{
+          duration: 5,
+          repeat: Infinity,
+          ease: 'easeInOut',
+        }}
+      >
+        <Globe2 className="w-5 h-5 text-[#7792FF]" />
+      </motion.div>
+
+      <motion.div
+        className="absolute z-30 right-[27%] bottom-[12%] w-12 h-12 rounded-xl flex items-center justify-center"
+        style={{
+          background: 'rgba(14,21,39,0.9)',
+          border: '1px solid rgba(120,150,255,0.25)',
+          boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
+          backdropFilter: 'blur(12px)',
+        }}
+        animate={shouldReduceMotion ? undefined : { y: [0, -8, 0] }}
+        transition={{
+          duration: 4.5,
+          repeat: Infinity,
+          ease: 'easeInOut',
+          delay: 1,
+        }}
+      >
+        <BarChart3 className="w-5 h-5 text-[#6B8BFF]" />
       </motion.div>
     </div>
   );
@@ -633,439 +551,300 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative min-h-screen flex items-center pt-32 pb-24 overflow-hidden"
+      className="relative min-h-screen flex flex-col justify-center overflow-hidden pt-28 pb-16"
+      style={{
+        background: `radial-gradient(circle at 75% 35%, rgba(30,42,110,0.16), transparent 35%), ${SCENE_BG}`,
+      }}
     >
-      {/* ------------------------------------------------------------------ */}
-      {/* Background                                                         */}
-      {/* ------------------------------------------------------------------ */}
-
+      {/* Background atmosphere */}
       <div
         className="absolute inset-0 pointer-events-none"
         aria-hidden="true"
       >
-        {/* Main dark background */}
+        {/* Right blue glow */}
         <div
-          className="absolute inset-0"
+          className="absolute"
           style={{
-            background:
-              'linear-gradient(180deg, #05070D 0%, #07101F 48%, #05070D 100%)',
-          }}
-        />
-
-        {/* Blue atmosphere */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background: `
-              radial-gradient(
-                55% 50% at 8% 10%,
-                rgba(37,99,235,0.18),
-                transparent 68%
-              ),
-              radial-gradient(
-                45% 50% at 92% 18%,
-                rgba(37,99,235,0.12),
-                transparent 70%
-              ),
-              radial-gradient(
-                60% 50% at 50% 100%,
-                rgba(30,64,175,0.13),
-                transparent 72%
-              )
-            `,
-          }}
-        />
-
-        {/* Subtle moving atmosphere */}
-        <motion.div
-          className="absolute rounded-full"
-          style={{
-            width: 460,
-            height: 460,
-            top: '-18%',
+            width: '65%',
+            height: '80%',
             right: '-12%',
+            top: '0%',
             background:
-              'radial-gradient(circle, rgba(37,99,235,0.16), transparent 70%)',
-            filter: 'blur(75px)',
-          }}
-          animate={{
-            x: [0, -35, 0],
-            y: [0, 25, 0],
-          }}
-          transition={{
-            duration: 20,
-            repeat: Infinity,
-            ease: 'easeInOut',
+              'radial-gradient(circle, rgba(48,72,220,0.22) 0%, rgba(57,52,180,0.09) 35%, transparent 68%)',
+            filter: 'blur(45px)',
           }}
         />
 
-        <motion.div
-          className="absolute rounded-full"
-          style={{
-            width: 420,
-            height: 420,
-            bottom: '-20%',
-            left: '-12%',
-            background:
-              'radial-gradient(circle, rgba(59,130,246,0.10), transparent 70%)',
-            filter: 'blur(80px)',
-          }}
-          animate={{
-            x: [0, 30, 0],
-            y: [0, -20, 0],
-          }}
-          transition={{
-            duration: 24,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-        />
-
-        {/* Fine grid */}
+        {/* Bottom glow */}
         <div
-          className="absolute inset-0 opacity-[0.025]"
+          className="absolute"
           style={{
-            backgroundImage: `
-              linear-gradient(
-                rgba(148,163,184,0.8) 1px,
-                transparent 1px
-              ),
-              linear-gradient(
-                90deg,
-                rgba(148,163,184,0.8) 1px,
-                transparent 1px
-              )
-            `,
-            backgroundSize:
-              '80px 80px',
+            width: '45%',
+            height: '30%',
+            right: '15%',
+            bottom: '-10%',
+            background:
+              'radial-gradient(ellipse, rgba(59,74,255,0.18), transparent 70%)',
+            filter: 'blur(50px)',
+          }}
+        />
+
+        {/* Subtle grid */}
+        <div
+          className="absolute inset-0 opacity-[0.035]"
+          style={{
+            backgroundImage:
+              'linear-gradient(rgba(130,150,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(130,150,255,0.6) 1px, transparent 1px)',
+            backgroundSize: '80px 80px',
             maskImage:
-              'radial-gradient(ellipse at center, black 0%, transparent 72%)',
+              'radial-gradient(ellipse 70% 70% at 75% 50%, black 0%, transparent 80%)',
             WebkitMaskImage:
-              'radial-gradient(ellipse at center, black 0%, transparent 72%)',
+              'radial-gradient(ellipse 70% 70% at 75% 50%, black 0%, transparent 80%)',
           }}
         />
       </div>
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Main content                                                       */}
-      {/* ------------------------------------------------------------------ */}
-
-      <div className="max-w-[1320px] mx-auto px-5 md:px-8 relative z-[2] w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-8 lg:gap-2 items-center">
+      <div className="max-w-[1400px] mx-auto px-5 md:px-8 relative z-[2] w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-[0.95fr_1.05fr] gap-8 lg:gap-2 items-center">
           {/* ---------------------------------------------------------------- */}
-          {/* Copy                                                             */}
+          {/* Left side                                                         */}
           {/* ---------------------------------------------------------------- */}
 
-          <div className="max-w-[700px]">
-            <motion.div
-              initial={{
-                opacity: 0,
-                y: 16,
-              }}
-              animate={{
-                opacity: 1,
-                y: 0,
-              }}
-              transition={{
-                duration: 0.7,
-                ease: [0.16, 0.84, 0.24, 1],
-              }}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[0.72rem] tracking-[0.12em] uppercase font-mono"
+          <div className="relative z-40">
+            <motion.span
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7 }}
+              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[0.7rem] tracking-[0.2em] uppercase font-mono"
               style={{
-                background:
-                  'rgba(37,99,235,0.07)',
-                border:
-                  '1px solid rgba(96,165,250,0.20)',
-                color:
-                  'rgba(191,219,254,0.82)',
-                backdropFilter:
-                  'blur(12px)',
+                background: 'rgba(82,103,255,0.045)',
+                border: '1px solid rgba(103,128,255,0.22)',
+                color: '#8091C5',
               }}
             >
               <span
-                className="w-[7px] h-[7px] rounded-full"
+                className="w-[6px] h-[6px] rounded-full"
                 style={{
-                  background: '#60A5FA',
-                  boxShadow:
-                    '0 0 12px rgba(96,165,250,0.9)',
+                  background: '#6483FF',
+                  boxShadow: '0 0 12px #6483FF',
                 }}
               />
 
               Ideas · Design · Code · Grow
-            </motion.div>
+            </motion.span>
 
-            {/* Heading */}
             <motion.h1
-              initial={{
-                opacity: 0,
-                y: 28,
-              }}
-              animate={{
-                opacity: 1,
-                y: 0,
-              }}
+              initial={{ opacity: 0, y: 25 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: 0.9,
-                delay: 0.1,
+                duration: 1,
+                delay: 0.15,
                 ease: [0.16, 0.84, 0.24, 1],
               }}
-              className="mt-6 text-white font-display font-bold leading-[0.96] text-[clamp(3rem,6.4vw,5.75rem)] tracking-[-0.055em]"
+              className="mt-7 font-display font-semibold leading-[0.94] text-[clamp(3.3rem,5.8vw,6rem)] tracking-[-0.055em]"
+              style={{
+                color: '#F7F9FF',
+              }}
             >
-              Crafting Digital
-              <br />
-
-              Experiences
-              <br />
-
-              <span className="text-white/70">
-                that feel like{' '}
+              We build{' '}
+              <span
+                style={{
+                  background:
+                    'linear-gradient(90deg, #FFFFFF 0%, #7390FF 75%)',
+                  WebkitBackgroundClip: 'text',
+                  backgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  color: 'transparent',
+                }}
+              >
+                websites
               </span>
+              <br />
+
+              that build your
+              <br />
 
               <span
-                className="font-accent italic font-medium inline-block transition-all duration-[400ms]"
+                className="inline-block transition-all duration-[400ms]"
                 style={{
-                  color: '#60A5FA',
-                  opacity: visible
-                    ? 1
-                    : 0,
-                  filter: visible
-                    ? 'blur(0)'
-                    : 'blur(8px)',
+                  background:
+                    'linear-gradient(90deg, #4C8EFF 0%, #6A65FF 90%)',
+                  WebkitBackgroundClip: 'text',
+                  backgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  color: 'transparent',
+                  opacity: visible ? 1 : 0,
+                  filter: visible ? 'blur(0)' : 'blur(8px)',
                 }}
               >
                 {word}
               </span>
             </motion.h1>
 
-            {/* Description */}
             <motion.p
-              initial={{
-                opacity: 0,
-                y: 18,
-              }}
-              animate={{
-                opacity: 1,
-                y: 0,
-              }}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: 0.8,
-                delay: 0.35,
+                duration: 0.9,
+                delay: 0.45,
                 ease: [0.16, 0.84, 0.24, 1],
               }}
-              className="mt-7 text-[1.05rem] md:text-[1.12rem] leading-[1.7] max-w-[52ch]"
+              className="mt-7 text-[1rem] md:text-[1.08rem] leading-[1.7] max-w-[49ch]"
               style={{
-                color:
-                  'rgba(226,232,240,0.66)',
+                color: 'rgba(188,198,220,0.72)',
               }}
             >
-              Crafting digital experiences that
-              inspire confidence, strengthen
-              brands, and drive growth — built by
-              a studio that treats every product
-              like a craft.
+              Strategic design. Clean code. Seamless experiences.
+              Everything you need to stand out and scale online.
             </motion.p>
 
-            {/* CTA */}
             <motion.div
-              initial={{
-                opacity: 0,
-                y: 18,
-              }}
-              animate={{
-                opacity: 1,
-                y: 0,
-              }}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{
                 duration: 0.8,
-                delay: 0.5,
-                ease: [0.16, 0.84, 0.24, 1],
+                delay: 0.65,
               }}
               className="mt-9 flex flex-wrap gap-4"
             >
               <a
                 href="#contact"
-                className="btn btn-primary"
+                className="group relative inline-flex items-center justify-center rounded-full px-7 py-3.5 text-sm font-medium overflow-hidden"
+                style={{
+                  color: '#fff',
+                  background:
+                    'linear-gradient(100deg, #3B6FFF 0%, #655AFF 100%)',
+                  boxShadow:
+                    '0 15px 45px -15px rgba(65,91,255,0.7)',
+                }}
               >
-                <span>
+                <span className="relative z-10 flex items-center gap-3">
                   Start a Project
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight
+                    className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
+                  />
                 </span>
+
+                <span
+                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                  style={{
+                    background:
+                      'linear-gradient(100deg, #4A7DFF 0%, #756DFF 100%)',
+                  }}
+                />
               </a>
 
               <a
                 href="#projects"
-                className="btn"
+                className="group inline-flex items-center justify-center rounded-full px-7 py-3.5 text-sm font-medium"
                 style={{
-                  border:
-                    '1px solid rgba(148,163,184,0.24)',
-                  color: '#E2E8F0',
-                  background:
-                    'rgba(255,255,255,0.025)',
-                  backdropFilter:
-                    'blur(10px)',
+                  color: '#F4F6FF',
+                  border: '1px solid rgba(143,157,190,0.32)',
+                  background: 'rgba(10,14,27,0.25)',
+                  backdropFilter: 'blur(8px)',
                 }}
               >
-                <span>
-                  See Our Work
+                <span className="flex items-center gap-3">
+                  View Our Work
+
+                  <span
+                    className="w-[6px] h-[6px] rounded-full transition-transform duration-300 group-hover:scale-150"
+                    style={{
+                      background: '#7188FF',
+                    }}
+                  />
                 </span>
               </a>
             </motion.div>
           </div>
 
           {/* ---------------------------------------------------------------- */}
-          {/* Interactive visual                                                */}
+          {/* Right side                                                        */}
           {/* ---------------------------------------------------------------- */}
 
-          <motion.div
-            initial={{
-              opacity: 0,
-              scale: 0.96,
-            }}
-            animate={{
-              opacity: 1,
-              scale: 1,
-            }}
-            transition={{
-              duration: 1,
-              delay: 0.15,
-              ease: [0.16, 0.84, 0.24, 1],
-            }}
+          <div
+            className="relative h-[520px] md:h-[600px] lg:h-[650px]"
+            aria-hidden="true"
           >
-            <HeroVisual />
-          </motion.div>
+            <LaptopVisual />
+          </div>
         </div>
 
-        {/* ---------------------------------------------------------------- */}
-        {/* Statistics                                                       */}
-        {/* ---------------------------------------------------------------- */}
+        {/* ------------------------------------------------------------------ */}
+        {/* Trusted brands                                                      */}
+        {/* ------------------------------------------------------------------ */}
 
         <motion.div
-          initial={{
-            opacity: 0,
-            y: 22,
-          }}
-          whileInView={{
-            opacity: 1,
-            y: 0,
-          }}
-          viewport={{
-            once: true,
-            amount: 0.3,
-          }}
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
           transition={{
             duration: 0.8,
+            delay: 0.2,
             ease: [0.16, 0.84, 0.24, 1],
           }}
-          className="relative z-[2] mt-10 md:mt-4 mx-auto w-fit max-w-full"
+          className="relative z-40 mt-10 lg:-mt-3"
         >
-          <div
-            className="flex flex-wrap justify-center items-center gap-y-5 rounded-[24px] px-5 md:px-8 py-5"
-            style={{
-              background:
-                'rgba(8,18,38,0.42)',
-              border:
-                '1px solid rgba(148,163,184,0.14)',
-              backdropFilter:
-                'blur(18px)',
-              boxShadow:
-                '0 20px 60px rgba(0,0,0,0.16)',
-            }}
-          >
-            {[
-              {
-                count: 180,
-                suffix: '+',
-                label: 'Projects Delivered',
-              },
-              {
-                count: 98,
-                suffix: '%',
-                label: 'Client Satisfaction',
-              },
-              {
-                count: 9,
-                suffix: '+',
-                label: 'Industries Served',
-              },
-            ].map((stat, index) => (
-              <div
-                key={stat.label}
-                className="flex items-center"
+          <div className="flex items-center gap-4">
+            <span
+              className="w-7 h-[1px]"
+              style={{
+                background: '#6279FF',
+              }}
+            />
+
+            <p
+              className="text-[0.62rem] tracking-[0.28em] uppercase font-mono"
+              style={{
+                color: 'rgba(168,178,205,0.6)',
+              }}
+            >
+              Trusted by ambitious brands
+            </p>
+
+            <div
+              className="h-[1px] flex-1 max-w-[100px]"
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(100,120,255,0.25), transparent)',
+              }}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-8 md:gap-x-12 gap-y-5 mt-6">
+            {TRUSTED_BY.map((brand, index) => (
+              <motion.span
+                key={brand.name}
+                initial={{ opacity: 0, y: 8 }}
+                whileInView={{ opacity: 0.52, y: 0 }}
+                whileHover={{ opacity: 1 }}
+                viewport={{ once: true }}
+                transition={{
+                  duration: 0.5,
+                  delay: index * 0.08,
+                }}
+                className="font-display text-[0.9rem] md:text-[1rem] transition-opacity duration-300"
+                style={{
+                  color: '#AAB4CC',
+                }}
               >
-                {index > 0 && (
-                  <div
-                    className="hidden sm:block h-10 w-px mx-5 md:mx-8"
-                    style={{
-                      background:
-                        'rgba(148,163,184,0.14)',
-                    }}
-                  />
-                )}
-
-                <div className="text-center sm:text-left">
-                  <div
-                    className="font-mono font-semibold text-[clamp(1.45rem,2.5vw,2rem)] text-white"
-                    style={{
-                      fontVariantNumeric:
-                        'tabular-nums',
-                    }}
-                  >
-                    <CountUp
-                      end={stat.count}
-                      suffix={stat.suffix}
-                    />
-                  </div>
-
-                  <div
-                    className="text-[0.72rem] md:text-[0.78rem] mt-1"
-                    style={{
-                      color:
-                        'rgba(226,232,240,0.50)',
-                    }}
-                  >
-                    {stat.label}
-                  </div>
-                </div>
-              </div>
+                {brand.name}
+              </motion.span>
             ))}
           </div>
         </motion.div>
-
-        {/* ---------------------------------------------------------------- */}
-        {/* Scroll indicator                                                 */}
-        {/* ---------------------------------------------------------------- */}
-
-        <motion.div
-          className="hidden md:flex absolute bottom-4 left-1/2 -translate-x-1/2 flex-col items-center gap-3"
-          initial={{
-            opacity: 0,
-          }}
-          animate={{
-            opacity: 1,
-          }}
-          transition={{
-            delay: 1.4,
-            duration: 0.8,
-          }}
-        >
-          <span className="text-[9px] uppercase tracking-[0.3em] text-white/30">
-            Scroll
-          </span>
-
-          <motion.div
-            className="w-px h-10 bg-gradient-to-b from-blue-400/70 to-transparent"
-            animate={{
-              scaleY: [0.5, 1, 0.5],
-              opacity: [0.3, 1, 0.3],
-            }}
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          />
-        </motion.div>
       </div>
+
+      {/* Bottom fade — intentionally uses the theme token, not SCENE_BG, so it
+          blends into whatever the Services section actually resolves to
+          (light or dark) rather than the hero's own fixed dark canvas. */}
+      <div
+        className="absolute bottom-0 left-0 right-0 h-32 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(to top, var(--bg-primary), transparent)',
+        }}
+      />
     </section>
   );
 }
