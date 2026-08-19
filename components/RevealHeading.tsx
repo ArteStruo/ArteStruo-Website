@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import type { CSSProperties, ElementType } from 'react';
 
 interface RevealHeadingProps {
@@ -10,24 +10,50 @@ interface RevealHeadingProps {
   children: string;
 }
 
-/**
- * Splits text into words, each masked inside an overflow-hidden span, and
- * animates them up into place with a slight stagger as the heading scrolls
- * into view — instead of a flat opacity/translate fade on the whole block.
- */
-export default function RevealHeading({ as: Tag = 'h2', className = '', style, children }: RevealHeadingProps) {
+export default function RevealHeading({
+  as: Tag = 'h2',
+  className = '',
+  style,
+  children,
+}: RevealHeadingProps) {
+  const reduce = useReducedMotion();
   const words = children.split(' ');
 
   return (
     <Tag className={className} style={style}>
       {words.map((word, i) => (
-        <span key={i} className="inline-block overflow-hidden pb-[0.1em] mb-[-0.1em] align-top">
+        <span
+          key={i}
+          className="inline-block overflow-hidden align-top"
+          style={{
+            paddingBottom: '0.08em',
+            marginBottom: '-0.08em',
+          }}
+        >
           <motion.span
             className="inline-block"
-            initial={{ y: '112%' }}
-            whileInView={{ y: '0%' }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.75, ease: [0.16, 0.84, 0.24, 1], delay: i * 0.045 }}
+            initial={
+              reduce
+                ? { y: '0%', opacity: 1 }
+                : { y: '110%', opacity: 0 }
+            }
+            whileInView={{
+              y: '0%',
+              opacity: 1,
+            }}
+            viewport={{
+              once: true,
+              amount: 0.15,
+            }}
+            transition={
+              reduce
+                ? { duration: 0 }
+                : {
+                    duration: 0.65,
+                    ease: [0.16, 0.84, 0.24, 1],
+                    delay: i * 0.035,
+                  }
+            }
           >
             {word}
             {i < words.length - 1 ? '\u00A0' : ''}
