@@ -1,61 +1,121 @@
-'use client';
-
-import { motion } from 'framer-motion';
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Brain,
+  Cloud,
+  Database,
+  Globe,
+  MousePointer2,
+  Plug,
+  Smartphone,
+} from 'lucide-react';
+import type { ReactNode } from 'react';
 import { processSteps } from '@/lib/data';
-import RevealHeading from './RevealHeading';
+
+const AREAS = [
+  { label: 'Web', Icon: Globe },
+  { label: 'Mobile', Icon: Smartphone },
+  { label: 'Cloud', Icon: Cloud },
+  { label: 'Data', Icon: Database },
+  { label: 'Integrations', Icon: Plug },
+  { label: 'AI models', Icon: Brain },
+];
+
+function DiscoverViz() {
+  const rows = [
+    { t: 'Monthly sales', up: true },
+    { t: 'Hours on admin', up: false },
+    { t: 'Repeat customers', up: true },
+  ];
+  return (
+    <div className="pviz pviz--list">
+      {rows.map((r) => (
+        <div key={r.t}>
+          <span>{r.t}</span>
+          {r.up ? <ArrowUpRight size={14} className="up" /> : <ArrowDownRight size={14} className="down" />}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function DesignViz() {
+  return (
+    <div className="pviz pviz--wire">
+      <i className="w1" />
+      <div className="row"><i className="w2" /><i className="w3" /></div>
+      <i className="w4" />
+      <MousePointer2 size={16} className="cursor" fill="currentColor" />
+    </div>
+  );
+}
+
+function BuildViz() {
+  const commits = ['feat: customer portal', 'fix: payment retry', 'release: v1.4'];
+  return (
+    <div className="pviz pviz--log">
+      {commits.map((c) => (
+        <div key={c}><i />{c}</div>
+      ))}
+    </div>
+  );
+}
+
+function LaunchViz() {
+  return (
+    <div className="pviz pviz--chart">
+      <span className="ui-pill ui-pill--ok">Live</span>
+      <svg viewBox="0 0 200 60" preserveAspectRatio="none" width="100%" height="56">
+        <path d="M0 52 C 30 50, 45 44, 70 40 S 110 30, 130 24 S 170 12, 200 6" fill="none" stroke="#1f43b8" strokeWidth="2" />
+        <path d="M0 52 C 30 50, 45 44, 70 40 S 110 30, 130 24 S 170 12, 200 6 L 200 60 L 0 60 Z" fill="#1f43b8" opacity="0.08" />
+      </svg>
+    </div>
+  );
+}
+
+const VIZ: ReactNode[] = [<DiscoverViz key="d" />, <DesignViz key="de" />, <BuildViz key="b" />, <LaunchViz key="l" />];
 
 export default function Process() {
   return (
-    <section id="process" className="py-[clamp(6rem,10vw,9rem)]">
-      <div className="max-w-[1320px] mx-auto px-5 md:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.8, ease: [0.16, 0.84, 0.24, 1] }}
-          className="max-w-[720px] mb-10"
-        >
-          <p className="eyebrow">
-            <span className="eyebrow-num">02</span> How We Work
+    <section className="section" id="process" aria-labelledby="process-title">
+      <div className="wrap">
+        <div className="sec-head">
+          <h2 id="process-title" className="h2">
+            Four stages from first call to launch
+          </h2>
+          <p className="lead">
+            One team throughout, and a working version in your hands early, so every decision is
+            made on something real.
           </p>
-          <RevealHeading as="h2" className="mt-4 text-[clamp(2rem,4vw,3.25rem)] leading-[1.08]">
-            Four stages. No shortcuts.
-          </RevealHeading>
-          <p className="mt-4 text-text-muted max-w-[52ch]">
-            The same process, every project — because consistency is what makes craft repeatable instead of
-            accidental.
-          </p>
-        </motion.div>
+        </div>
 
-        <div className="relative mt-12 grid grid-cols-1 md:grid-cols-4 gap-10 md:gap-10">
-          <div
-            className="hidden md:block absolute top-[26px] left-0 right-0 h-px"
-            style={{ background: 'linear-gradient(90deg, transparent, var(--border-strong) 10%, var(--border-strong) 90%, transparent)' }}
-          />
-          {processSteps.map((step, i) => (
-            <motion.div
-              key={step.num}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.6, delay: i * 0.1, ease: [0.16, 0.84, 0.24, 1] }}
-              className="relative z-[1] group"
-            >
-              <div
-                className="w-[52px] h-[52px] rounded-full flex items-center justify-center font-mono font-semibold text-[0.95rem] mb-6 transition-all duration-300 group-hover:scale-105"
-                style={{
-                  background: 'var(--bg-elevated)',
-                  border: '1px solid var(--border-soft)',
-                  color: 'var(--accent-primary)',
-                  fontVariantNumeric: 'tabular-nums',
-                }}
-              >
-                {step.num}
+        <ol className="steps">
+          {processSteps.map((s, i) => (
+            <li key={s.num} className="card card--lift step">
+              <span className="step__num">{s.num}</span>
+              <div className="step__viz" aria-hidden>
+                {VIZ[i]}
               </div>
-              <h3 className="text-[1.2rem] font-semibold">{step.title}</h3>
-              <p className="mt-2 text-text-muted text-[0.94rem] max-w-[34ch]">{step.desc}</p>
-            </motion.div>
+              <h3 className="h3">{s.title}</h3>
+              <p className="body-s">{s.desc}</p>
+            </li>
           ))}
+        </ol>
+
+        <div className="stack">
+          <p className="stack__text">
+            <b>No fixed tech stack.</b> We choose the languages, frameworks and platforms that fit
+            your requirements, your team and your budget, and we work with the systems you already
+            run.
+          </p>
+          <ul className="stack__list" aria-label="Areas we build in">
+            {AREAS.map(({ label, Icon }) => (
+              <li key={label}>
+                <Icon size={16} aria-hidden />
+                {label}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

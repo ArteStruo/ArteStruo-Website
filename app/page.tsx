@@ -1,42 +1,37 @@
-import Loader from '@/components/Loader';
-import ParticleField from '@/components/ParticleField';
-import ScrollProgress from '@/components/ScrollProgress';
-import DotNav from '@/components/DotNav';
 import Nav from '@/components/Nav';
 import Hero from '@/components/Hero';
 import Services from '@/components/Services';
+import Statement from '@/components/Statement';
+import Automation from '@/components/Automation';
+import Work from '@/components/Work';
 import Process from '@/components/Process';
-import Proof from '@/components/Proof';
-import ThreadFeature from '@/components/ThreadFeature';
-import Projects from '@/components/Projects';
-import About from '@/components/About';
+import Faq from '@/components/Faq';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
-import Connector from '@/components/Connector';
+
+/*
+  Plan (tasteskill deal):
+  kind software (a software, app and AI studio) · client colours from the logo
+  (navy lacquer A, brushed-silver S, cool white ground) · type host (Host Grotesk + JetBrains Mono)
+  · hero product (the 3D AS monogram on the stage) · nav-centre · footer-statement · close-word
+  · rhythm surface-pairs (+ one inverse band for AI) · buttons pill · mark: client logo
+  · moment word-highlight (the statement section) · effect: the R3F hero scene
+*/
 
 export default function Home() {
   return (
     <>
-      <Loader />
-      <ParticleField />
-      <ScrollProgress />
-      <DotNav />
       <Nav />
-
-      <main>
+      <main id="main">
         <Hero />
         <Services />
-        <Connector />
+        <Statement />
+        <Automation />
+        <Work />
         <Process />
-        <Connector />
-        <Proof />
-        <ThreadFeature />
-        <Projects />
-        <Connector />
-        <About />
+        <Faq />
         <Contact />
       </main>
-
       <Footer />
     </>
   );
