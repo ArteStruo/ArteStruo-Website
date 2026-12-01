@@ -1,92 +1,216 @@
 'use client';
 
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { services, serviceGroups } from '@/lib/data';
-import RevealHeading from './RevealHeading';
+import { Check, Sparkles } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { useLoop } from './useLoop';
+
+function ServiceCard({
+  label,
+  title,
+  body,
+  wide,
+  children,
+}: {
+  label: string;
+  title: string;
+  body: string;
+  wide?: boolean;
+  children: ReactNode;
+}) {
+  const loop = useLoop<HTMLElement>();
+  return (
+    <article
+      ref={loop.ref}
+      onMouseEnter={loop.onMouseEnter}
+      className={`card card--lift svc${wide ? ' svc--wide' : ''}`}
+    >
+      <div className="svc__text">
+        <span className="label">{label}</span>
+        <h3 className="h3">{title}</h3>
+        <p className="body-s">{body}</p>
+      </div>
+      <div className="svc__panel" aria-hidden>
+        {children}
+      </div>
+    </article>
+  );
+}
+
+/* Website: a company site taking an enquiry */
+function SiteFragment() {
+  return (
+    <>
+      <div className="ui ui-window">
+        <div className="ui-bar">
+          <i /><i /><i />
+          <span className="url">yourcompany.com</span>
+        </div>
+        <div className="site">
+          <div className="site__hero">
+            <b>Services built around your goals</b>
+            <span className="site__line" />
+            <span className="site__line site__line--short" />
+          </div>
+          <div className="site__form">
+            <span className="site__input">Name</span>
+            <span className="site__input">Work email</span>
+            <span className="site__btn">Request a quote</span>
+          </div>
+        </div>
+      </div>
+      <div className="toast">
+        <Check size={14} /> New enquiry received
+      </div>
+    </>
+  );
+}
+
+/* Mobile app: a customer's order or service request, tracked */
+function PhoneFragment() {
+  return (
+    <div className="phone">
+      <div className="phone__screen">
+        <div className="phone__notch" />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <b style={{ fontWeight: 500, fontSize: 13 }}>Request #5821</b>
+          <span className="ui-pill">Today</span>
+        </div>
+        <div className="phone__bar"><span /></div>
+        <div className="track">
+          <div className="track__step done"><span className="track__dot" />Submitted</div>
+          <div className="track__step done"><span className="track__dot" />Approved</div>
+          <div className="track__step done live"><span className="track__dot" />In progress</div>
+          <div className="track__step"><span className="track__dot" />Completed</div>
+        </div>
+        <div className="ui-pill ui-pill--ok" style={{ justifySelf: 'start' }}>Notifications on</div>
+      </div>
+    </div>
+  );
+}
+
+/* Custom software: an operations dashboard */
+function DashFragment() {
+  return (
+    <div className="ui ui-window">
+      <div className="ui-bar">
+        <i /><i /><i />
+        <span className="url">admin / overview</span>
+      </div>
+      <div className="dash">
+        <div className="dash__kpis">
+          <div className="dash__kpi"><span className="label" style={{ fontSize: 10 }}>Orders</span><b>1,284</b></div>
+          <div className="dash__kpi"><span className="label" style={{ fontSize: 10 }}>Users</span><b>8,930</b></div>
+          <div className="dash__kpi"><span className="label" style={{ fontSize: 10 }}>Sites</span><b>6</b></div>
+        </div>
+        <svg className="dash__chart" viewBox="0 0 300 64" preserveAspectRatio="none" width="100%">
+          <defs>
+            <linearGradient id="dashfill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stopColor="#1f43b8" stopOpacity="0.18" />
+              <stop offset="1" stopColor="#1f43b8" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="M0 52 L30 46 L60 49 L90 38 L120 41 L150 30 L180 33 L210 22 L240 25 L270 14 L300 9 L300 64 L0 64 Z" fill="url(#dashfill)" />
+          <path className="line" d="M0 52 L30 46 L60 49 L90 38 L120 41 L150 30 L180 33 L210 22 L240 25 L270 14 L300 9" fill="none" stroke="#1f43b8" strokeWidth="2" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+/* AI integration: an assistant answering from the company's own data */
+function AiFragment() {
+  return (
+    <div className="ui ui-window">
+      <div className="ui-bar">
+        <i /><i /><i />
+        <span className="url">Company assistant</span>
+      </div>
+      <div className="chat">
+        <div className="bubble bubble--in">Which invoices are overdue this month?</div>
+        <div className="bubble bubble--out bubble--late">
+          <div className="bubble__who" style={{ color: 'rgba(255,255,255,.75)' }}>
+            <Sparkles size={11} /> Assistant
+          </div>
+          7 invoices, 3 of them over 30 days. Want me to draft the reminders?
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* Automation: one workflow run, step by step */
+function AutomationFragment() {
+  const steps = ['New lead from website form', 'Added to CRM and scored', 'Welcome email sent', 'Sales team notified'];
+  return (
+    <div className="ui ui-window">
+      <div className="ui-bar">
+        <i /><i /><i />
+        <span className="url">Workflow / new lead</span>
+      </div>
+      <ol className="runlog">
+        {steps.map((s, i) => (
+          <li key={s} style={{ ['--d' as string]: `${i * 0.45}s` }}>
+            <span className="runlog__dot"><Check size={10} /></span>
+            {s}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 
 export default function Services() {
-  const [filter, setFilter] = useState('All');
-  const visible = filter === 'All' ? services : services.filter((s) => s.group === filter);
-
   return (
-    <section id="services" className="py-[clamp(6rem,10vw,9rem)]">
-      <div className="max-w-[1320px] mx-auto px-5 md:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.8, ease: [0.16, 0.84, 0.24, 1] }}
-          className="max-w-[720px] mb-10"
-        >
-          <p className="eyebrow">
-            <span className="eyebrow-num">01</span> What We Build
+    <section className="section" id="services" aria-labelledby="services-title">
+      <div className="wrap">
+        <div className="sec-head">
+          <h2 id="services-title" className="h2">
+            Five services for any kind of business
+          </h2>
+          <p className="lead">
+            Retail, finance, health, logistics, education or a start-up with one idea: start with one
+            service, or bring us the whole roadmap.
           </p>
-          <RevealHeading as="h2" className="mt-4 text-[clamp(2rem,4vw,3.25rem)] leading-[1.08]">
-            Eleven crafts, one studio.
-          </RevealHeading>
-          <p className="mt-4 text-text-muted max-w-[52ch]">
-            From first sketch to shipped system — every service below is handled in-house, end to end, by the same
-            team that designs it. Filter by category or just browse.
-          </p>
-        </motion.div>
-
-        <div className="flex flex-wrap gap-[0.65rem] mb-10">
-          {serviceGroups.map((group) => (
-            <button
-              key={group}
-              onClick={() => setFilter(group)}
-              className="font-mono text-[0.78rem] tracking-[0.04em] px-[1.15rem] py-[0.55rem] rounded-full transition-all duration-300 hover:-translate-y-[2px]"
-              style={{
-                border: `1px solid ${filter === group ? 'var(--accent-primary)' : 'var(--border-soft)'}`,
-                background: filter === group ? 'var(--accent-primary)' : 'transparent',
-                color: filter === group ? '#fff' : 'var(--text-muted)',
-              }}
-            >
-              {group}
-            </button>
-          ))}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {visible.map((s, i) => (
-            <motion.div
-              key={s.title}
-              layout
-              initial={{ opacity: 0, y: 26, scale: 0.98 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.5, delay: Math.min(i, 8) * 0.06, ease: [0.16, 0.84, 0.24, 1] }}
-              whileHover={{ y: -6 }}
-              className="card-surface relative p-[clamp(1.6rem,2.6vw,2.1rem)] flex flex-col gap-4"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div
-                  className="w-14 h-14 rounded-[15px] flex items-center justify-center flex-shrink-0"
-                  style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-soft)' }}
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="var(--accent-primary)"
-                    strokeWidth={1.6}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="w-6 h-6"
-                    dangerouslySetInnerHTML={{ __html: s.icon }}
-                  />
-                </div>
-                <div className="font-mono text-[1.3rem] font-medium" style={{ color: 'var(--border-strong)', fontVariantNumeric: 'tabular-nums' }}>
-                  /{s.tag}
-                </div>
-              </div>
-              <div>
-                <p className="eyebrow text-[0.68rem]">{s.group}</p>
-                <h3 className="mt-1 text-[1.2rem] font-semibold leading-tight">{s.title}</h3>
-                <p className="mt-2 text-text-muted text-[0.92rem] leading-relaxed">{s.desc}</p>
-              </div>
-            </motion.div>
-          ))}
+        <div className="services">
+          <ServiceCard
+            label="Websites"
+            title="Websites that win customers"
+            body="Company sites, online stores and portals that load fast, rank well and bring in enquiries."
+          >
+            <SiteFragment />
+          </ServiceCard>
+          <ServiceCard
+            label="Mobile apps"
+            title="Apps people keep using"
+            body="iOS and Android apps for your customers, staff or partners, from one codebase."
+          >
+            <PhoneFragment />
+          </ServiceCard>
+          <ServiceCard
+            label="Custom software"
+            title="Software that scales with you"
+            body="Platforms, dashboards and internal systems with the accounts, roles and integrations you need."
+          >
+            <DashFragment />
+          </ServiceCard>
+          <ServiceCard
+            wide
+            label="AI integration"
+            title="AI built to your requirements"
+            body="Assistants, document reading and forecasts, designed around your goals and trained on your own data."
+          >
+            <AiFragment />
+          </ServiceCard>
+          <ServiceCard
+            wide
+            label="Automation"
+            title="Processes that run themselves"
+            body="Workflows that connect your tools and finish repetitive work end to end, from leads to invoices to reports."
+          >
+            <AutomationFragment />
+          </ServiceCard>
         </div>
       </div>
     </section>
