@@ -66,8 +66,8 @@ function LaunchViz() {
     <div className="pviz pviz--chart">
       <span className="ui-pill ui-pill--ok">Live</span>
       <svg viewBox="0 0 200 60" preserveAspectRatio="none" width="100%" height="56">
-        <path d="M0 52 C 30 50, 45 44, 70 40 S 110 30, 130 24 S 170 12, 200 6" fill="none" stroke="#1f43b8" strokeWidth="2" />
-        <path d="M0 52 C 30 50, 45 44, 70 40 S 110 30, 130 24 S 170 12, 200 6 L 200 60 L 0 60 Z" fill="#1f43b8" opacity="0.08" />
+        <path d="M0 52 C 30 50, 45 44, 70 40 S 110 30, 130 24 S 170 12, 200 6" fill="none" stroke="#c8441d" strokeWidth="2" />
+        <path d="M0 52 C 30 50, 45 44, 70 40 S 110 30, 130 24 S 170 12, 200 6 L 200 60 L 0 60 Z" fill="#c8441d" opacity="0.08" />
       </svg>
     </div>
   );

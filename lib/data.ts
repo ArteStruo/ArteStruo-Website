@@ -2,7 +2,7 @@
 
 // Contact address the project form opens in the visitor's mail app.
 // Replace with the real inbox (or swap the form to an API route / form service).
-export const CONTACT_EMAIL = 'hello@artestruo.example';
+export const CONTACT_EMAIL = 'hello@varietic.example';
 
 export const PRIMARY_ACTION = { label: 'Start a project', href: '#start' };
 

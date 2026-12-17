@@ -1,6 +1,6 @@
-# ArteStruo — Next.js + Tailwind
+# Varietic Solutions — Next.js + Tailwind
 
-Next.js 14 (App Router) + TypeScript + Tailwind CSS port of the ArteStruo site.
+Next.js 14 (App Router) + TypeScript + Tailwind CSS port of the Varietic Solutions site.
 
 ## Getting started
 
@@ -35,5 +35,5 @@ Not yet ported (lower priority, happy to add on request):
 
 1. **Contact form** — `components/Contact.tsx` currently only does a client-side "submitted" state; wire `handleSubmit` up to a real endpoint (a Next.js Route Handler, Resend, Formspree, etc).
 2. **Real project case studies** — `lib/data.ts` → `projects` is placeholder content (marked with a comment). Swap in real ones before launch.
-3. **Production domain** — `app/layout.tsx` has `SITE_URL = 'https://artestruo.com'` as a placeholder for `metadataBase` (used to resolve the OG image to an absolute URL). Update it to your real domain, or social crawlers won't be able to fetch the preview image.
+3. **Production domain** — `app/layout.tsx` has `SITE_URL = 'https://varietic.example'` as a placeholder for `metadataBase` (used to resolve the OG image to an absolute URL). Update it to your real domain, or social crawlers won't be able to fetch the preview image.
 4. **`ogl`** is a real npm dependency now (not a CDN import), so `npm install` needs network access as usual — no special CDN/CSP considerations left over from the static build.

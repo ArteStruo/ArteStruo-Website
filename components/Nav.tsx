@@ -28,9 +28,9 @@ export default function Nav() {
         Skip to content
       </a>
       <div className="wrap">
-        <a href="#top" className="brand" aria-label="ArteStruo, back to top">
-          <img src="/brand/as-mark.png" alt="" width={34} height={32} />
-          ArteStruo
+        <a href="#top" className="brand" aria-label="Varietic Solutions, back to top">
+          <img src="/brand/varietic-mark.svg" alt="" width={32} height={32} />
+          <span>Varietic<span className="brand__sub"> Solutions</span></span>
         </a>
 
         <nav aria-label="Main">

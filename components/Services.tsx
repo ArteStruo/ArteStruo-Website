@@ -105,12 +105,12 @@ function DashFragment() {
         <svg className="dash__chart" viewBox="0 0 300 64" preserveAspectRatio="none" width="100%">
           <defs>
             <linearGradient id="dashfill" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#1f43b8" stopOpacity="0.18" />
-              <stop offset="1" stopColor="#1f43b8" stopOpacity="0" />
+              <stop offset="0" stopColor="#c8441d" stopOpacity="0.18" />
+              <stop offset="1" stopColor="#c8441d" stopOpacity="0" />
             </linearGradient>
           </defs>
           <path d="M0 52 L30 46 L60 49 L90 38 L120 41 L150 30 L180 33 L210 22 L240 25 L270 14 L300 9 L300 64 L0 64 Z" fill="url(#dashfill)" />
-          <path className="line" d="M0 52 L30 46 L60 49 L90 38 L120 41 L150 30 L180 33 L210 22 L240 25 L270 14 L300 9" fill="none" stroke="#1f43b8" strokeWidth="2" />
+          <path className="line" d="M0 52 L30 46 L60 49 L90 38 L120 41 L150 30 L180 33 L210 22 L240 25 L270 14 L300 9" fill="none" stroke="#c8441d" strokeWidth="2" />
         </svg>
       </div>
     </div>
