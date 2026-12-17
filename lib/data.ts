@@ -99,13 +99,13 @@ export interface ProjectItem {
 
 // [PLACEHOLDER — swap in real client case studies before launch]
 export const projects: ProjectItem[] = [
-  {
+  /*{
     name: 'Supporty',
     meta: 'SaaS · Support Platform · 2026',
     outcome:
       'A multi-channel ticketing platform that unified chat, email, and calls into one queue — cutting average response time significantly.',
     tags: ['SaaS', 'Dashboard', 'Multi-channel'],
-  },
+  },*/
   {
     name: 'Ceylon Curry Pot',
     meta: 'Restaurant · Ordering & Loyalty Platform · 2026',
