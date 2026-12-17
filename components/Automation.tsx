@@ -23,7 +23,7 @@ const NODES: FlowNode[] = [
   { id: 's1', Icon: Globe, title: 'Website and email', sub: 'Enquiries, orders' },
   { id: 's2', Icon: Users, title: 'CRM and sales', sub: 'Leads, customers' },
   { id: 's3', Icon: FileText, title: 'Files and records', sub: 'Invoices, forms' },
-  { id: 'hub', img: '/brand/as-mark.png', title: 'Your AI and automation layer', sub: 'Built to your requirements' },
+  { id: 'hub', img: '/brand/varietic-mark.svg', title: 'Your AI and automation layer', sub: 'Built to your requirements' },
   { id: 'o1', Icon: Target, title: 'Leads qualified', sub: 'Routed to sales' },
   { id: 'o2', Icon: Receipt, title: 'Invoices processed', sub: 'Posted to accounts' },
   { id: 'o3', Icon: BarChart3, title: 'Reports delivered', sub: 'Every Monday, 8:00' },

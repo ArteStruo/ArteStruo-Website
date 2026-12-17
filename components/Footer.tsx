@@ -26,7 +26,7 @@ export default function Footer() {
           </div>
 
           <p className="close-word" aria-hidden>
-            ArteStruo
+            Varietic
           </p>
         </div>
 
@@ -39,13 +39,13 @@ export default function Footer() {
               <a
                 href="#top"
                 className="brand"
-                aria-label="ArteStruo, back to top"
+                aria-label="Varietic Solutions, back to top"
               >
-                <img src="/brand/as-mark.png" alt="" width={34} height={32} />
-                ArteStruo
+                <img src="/brand/varietic-mark-reversed.svg" alt="" width={32} height={32} />
+                <span>Varietic<span className="brand__sub"> Solutions</span></span>
               </a>
               <p className="body-s">
-                Digital craftsmen. Apps, software and AI for growing businesses.
+                One team for websites, apps, software, AI and automation.
               </p>
             </div>
             <div>
@@ -98,7 +98,7 @@ export default function Footer() {
           </div>
           <div className="foot__legal">
             <span>
-              © {new Date().getFullYear()} ArteStruo. Digital Craftsmen.
+              © {new Date().getFullYear()} Varietic Solutions.
             </span>
             <span>Product names and logos are trademarks of their owners.</span>
           </div>

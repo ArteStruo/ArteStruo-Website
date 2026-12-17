@@ -99,7 +99,7 @@ export default function Hero() {
           <div className="stage" ref={stageRef}>
             {!ready && (
               <div className="stage__poster" aria-hidden>
-                <img src="/brand/as-mark.png" alt="" width={415} height={390} />
+                <img src="/brand/varietic-mark.svg" alt="" width={360} height={360} />
               </div>
             )}
 

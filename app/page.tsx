@@ -11,9 +11,9 @@ import Footer from '@/components/Footer';
 
 /*
   Plan (tasteskill deal):
-  kind software (a software, app and AI studio) · client colours from the logo
-  (navy lacquer A, brushed-silver S, cool white ground) · type host (Host Grotesk + JetBrains Mono)
-  · hero product (the 3D AS monogram on the stage) · nav-centre · footer-statement · close-word
+  kind software (a software, app and AI studio) · client colours from the new Varietic logo
+  (green-black V, vermilion, amber and teal strips, warm paper ground) · type funnel (Funnel Display / Funnel Sans + DM Mono)
+  · hero product (the 3D Varietic V on the stage) · nav-centre · footer-statement · close-word
   · rhythm surface-pairs (+ one inverse band for AI) · buttons pill · mark: client logo
   · moment word-highlight (the statement section) · effect: the R3F hero scene
 */
