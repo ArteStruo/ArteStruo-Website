@@ -1,44 +1,16 @@
-import type { Metadata } from 'next';
-import { Sora, Fraunces, Inter, Space_Grotesk } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
-import { ThemeProvider } from '@/lib/theme-provider';
 
-const sora = Sora({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-sora',
-  display: 'swap',
-});
+const SITE_URL = 'https://artestruo.com'; // replace with the real production domain
 
-const fraunces = Fraunces({
-  subsets: ['latin'],
-  weight: ['500'],
-  style: ['italic'],
-  variable: '--font-fraunces',
-  display: 'swap',
-});
-
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-inter',
-  display: 'swap',
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-space-grotesk',
-  display: 'swap',
-});
-
-const SITE_URL = 'https://artestruo.com'; // TODO: replace with your real production domain
+const TITLE = 'ArteStruo | Apps, software and AI for growing businesses';
+const DESCRIPTION =
+  'ArteStruo designs and builds websites, mobile apps and custom software, and delivers AI integration and business automation for companies of every kind. One team from first sketch to launch and beyond.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'ArteStruo — Digital Craftsmen',
-  description:
-    'ArteStruo builds premium digital experiences — websites, platforms, and systems, crafted with care.',
+  title: TITLE,
+  description: DESCRIPTION,
   icons: {
     icon: [
       { url: '/favicon.ico' },
@@ -47,37 +19,43 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
   },
-  themeColor: '#0A1020',
   openGraph: {
     type: 'website',
     siteName: 'ArteStruo',
-    title: 'ArteStruo — Digital Craftsmen',
-    description: 'Websites, platforms & systems — crafted end to end.',
+    title: TITLE,
+    description: DESCRIPTION,
     images: [{ url: '/og-image.png', width: 1200, height: 630 }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ArteStruo — Digital Craftsmen',
-    description: 'Websites, platforms & systems — crafted end to end.',
+    title: TITLE,
+    description: DESCRIPTION,
     images: ['/og-image.png'],
   },
+  other: {
+    'page-type': 'software',
+    'site-kind': 'software',
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#f4f6fa',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${sora.variable} ${fraunces.variable} ${inter.variable} ${spaceGrotesk.variable} font-body`}
-      >
-        {/* Blocking, pre-hydration theme resolve — sets data-theme on <html>
-            before first paint so there's no flash of the wrong theme. Safe
-            to keep tiny and inline since it must run before anything renders. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('artestruo-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
-          }}
+    <html lang="en" data-type="software" data-radius="soft" data-buttons="pill">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..600&family=JetBrains+Mono:wght@400..500&display=swap"
+          rel="stylesheet"
         />
-        <ThemeProvider>{children}</ThemeProvider>
+      </head>
+      <body>
+        {children}
       </body>
     </html>
   );

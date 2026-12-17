@@ -1,147 +1,108 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
-import RevealHeading from './RevealHeading';
+import { ArrowRight, Check } from 'lucide-react';
+import { CONTACT_EMAIL } from '@/lib/data';
 
-function Field({
-  id,
-  label,
-  type = 'text',
-  textarea = false,
-}: {
-  id: string;
-  label: string;
-  type?: string;
-  textarea?: boolean;
-}) {
-  return (
-    <div className="relative mb-6">
-      {textarea ? (
-        <textarea
-          id={id}
-          rows={4}
-          placeholder=" "
-          required
-          className="peer w-full bg-transparent border-0 border-b py-[0.85rem] px-[0.1rem] text-[1rem] outline-none resize-y min-h-[90px]"
-          style={{ borderColor: 'var(--border-strong)', color: 'var(--text-primary)' }}
-        />
-      ) : (
-        <input
-          id={id}
-          type={type}
-          placeholder=" "
-          required
-          className="peer w-full bg-transparent border-0 border-b py-[0.85rem] px-[0.1rem] text-[1rem] outline-none"
-          style={{ borderColor: 'var(--border-strong)', color: 'var(--text-primary)' }}
-        />
-      )}
-      <label
-        htmlFor={id}
-        className="absolute left-[0.1rem] top-[0.85rem] text-[1rem] pointer-events-none origin-top-left transition-all duration-300 text-text-muted peer-focus:-translate-y-[1.4rem] peer-focus:scale-[0.82] peer-focus:text-[var(--accent-primary)] peer-[:not(:placeholder-shown)]:-translate-y-[1.4rem] peer-[:not(:placeholder-shown)]:scale-[0.82]"
-      >
-        {label}
-      </label>
-      <span
-        className="absolute left-0 bottom-0 h-[1.5px] w-0 peer-focus:w-full transition-all duration-300"
-        style={{ background: 'linear-gradient(90deg, var(--accent-primary), var(--accent-cyan))' }}
-      />
-    </div>
-  );
-}
+const NEEDS = ['Website or store', 'Mobile app', 'Custom software', 'AI and automation', 'Not sure yet'];
+
+type Errors = Partial<Record<'name' | 'email' | 'details', string>>;
 
 export default function Contact() {
-  const [submitted, setSubmitted] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+  const [sent, setSent] = useState(false);
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // TODO: wire this up to a real endpoint (Resend, Formspree, an API route, etc).
-    setSubmitted(true);
-    e.currentTarget.reset();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const name = String(data.get('name') || '').trim();
+    const email = String(data.get('email') || '').trim();
+    const details = String(data.get('details') || '').trim();
+    const needs = data.getAll('needs').map(String);
+
+    const next: Errors = {};
+    if (!name) next.name = 'Write your name so we know who to reply to.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = 'Write an email address we can reply to, like you@company.com.';
+    if (details.length < 10) next.details = 'Write a sentence or two about what you want to build.';
+    setErrors(next);
+    if (Object.keys(next).length) {
+      const first = form.querySelector<HTMLElement>(`[name="${Object.keys(next)[0]}"]`);
+      first?.focus();
+      return;
+    }
+
+    const subject = `New project: ${needs.length ? needs.join(', ') : 'enquiry'} — ${name}`;
+    const body = `Name: ${name}\nEmail: ${email}\nLooking for: ${needs.join(', ') || 'Not specified'}\n\n${details}`;
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setSent(true);
   }
 
   return (
-    <section id="contact" className="py-[clamp(6rem,10vw,9rem)]">
-      <div className="max-w-[1320px] mx-auto px-5 md:px-8 grid grid-cols-1 md:grid-cols-[0.9fr_1.1fr] gap-16">
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.8, ease: [0.16, 0.84, 0.24, 1] }}
-        >
-          <p className="eyebrow">
-            <span className="eyebrow-num">07</span> Get In Touch
-          </p>
-          <RevealHeading as="h2" className="mt-4 text-[clamp(2.1rem,4vw,3.2rem)]">
-            Let&rsquo;s Build Something Amazing
-          </RevealHeading>
-          <p className="mt-5 text-text-muted max-w-[38ch]">
-            Tell us what you&rsquo;re building — we&rsquo;ll come back with a clear next step, not a sales pitch.
-          </p>
-          <div className="flex flex-col gap-2 mt-10">
-            <a href="mailto:hello@artestruo.com" className="text-text-muted text-[0.95rem] hover:text-[var(--accent-primary)] transition-colors">
-              artestruo@gmail.com
-            </a>
-            <a href="tel:+10000000000" className="text-text-muted text-[0.95rem] hover:text-[var(--accent-primary)] transition-colors">
-              +94 (072) 815-3310
-            </a>
+    <section className="section" id="start" aria-labelledby="start-title">
+      <div className="wrap">
+        <div className="contact">
+          <div className="contact__text">
+            <h2 id="start-title" className="h2">
+              Tell us what you want to build
+            </h2>
+            <p className="lead">
+              A few lines about your business and the problem to solve is enough. We reply within one
+              business day with next steps and a time for a free discovery call.
+            </p>
+            <ul className="contact__meta">
+              <li><span>Discovery call</span><span>Free, 30 minutes</span></li>
+              <li><span>Quote</span><span>Fixed price, in writing</span></li>
+              <li><span>Reply</span><span>Within one business day</span></li>
+            </ul>
           </div>
-        </motion.div>
 
-        <motion.form
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 0.84, 0.24, 1] }}
-          onSubmit={handleSubmit}
-          noValidate
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <Field id="f-name" label="Name" />
-            <Field id="f-email" label="Email" type="email" />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <Field id="f-company" label="Company" />
-            <div className="relative mb-6">
-              <select
-                id="f-type"
-                required
-                defaultValue=""
-                className="peer w-full bg-transparent border-0 border-b py-[0.85rem] px-[0.1rem] text-[1rem] outline-none appearance-none cursor-pointer"
-                style={{ borderColor: 'var(--border-strong)', color: 'var(--text-primary)' }}
-              >
-                <option value="" disabled hidden></option>
-                <option>Website</option>
-                <option>E-commerce</option>
-                <option>SaaS</option>
-                <option>Mobile App</option>
-                <option>Booking System</option>
-                <option>Dashboard</option>
-                <option>POS</option>
-                <option>Video</option>
-                <option>Other</option>
-              </select>
-              <label
-                htmlFor="f-type"
-                className="absolute left-[0.1rem] top-[0.85rem] text-[1rem] pointer-events-none origin-top-left transition-all duration-300 text-text-muted peer-focus:-translate-y-[1.4rem] peer-focus:scale-[0.82] peer-focus:text-[var(--accent-primary)]"
-              >
-                Project Type
-              </label>
+          <form className="card contact__form" onSubmit={handleSubmit} noValidate>
+            <div className="field-row">
+              <div className="field">
+                <label htmlFor="f-name">Name</label>
+                <input id="f-name" name="name" autoComplete="name" aria-invalid={!!errors.name} aria-describedby={errors.name ? 'e-name' : undefined} />
+                {errors.name && <span id="e-name" className="err">{errors.name}</span>}
+              </div>
+              <div className="field">
+                <label htmlFor="f-email">Work email</label>
+                <input id="f-email" name="email" type="email" autoComplete="email" aria-invalid={!!errors.email} aria-describedby={errors.email ? 'e-email' : undefined} />
+                {errors.email && <span id="e-email" className="err">{errors.email}</span>}
+              </div>
             </div>
-          </div>
-          <Field id="f-message" label="Message" textarea />
 
-          <p className="text-[0.85rem] -mt-2 mb-6 h-5" style={{ color: 'var(--accent-primary)' }} aria-live="polite">
-            {submitted && "Thanks — your message is in. We'll be in touch within one business day."}
-          </p>
+            <fieldset className="field">
+              <legend>What do you need?</legend>
+              <div className="chips" style={{ marginTop: 8 }}>
+                {NEEDS.map((n) => (
+                  <label className="chip" key={n}>
+                    <input type="checkbox" name="needs" value={n} />
+                    <span>{n}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
-          <button type="submit" className="btn btn-primary">
-            <span>
-              Send Message <ArrowRight className="w-4 h-4" />
-            </span>
-          </button>
-        </motion.form>
+            <div className="field field--grow">
+              <label htmlFor="f-details">Project details</label>
+              <textarea id="f-details" name="details" aria-invalid={!!errors.details} aria-describedby={errors.details ? 'e-details' : undefined} />
+              {errors.details && <span id="e-details" className="err">{errors.details}</span>}
+            </div>
+
+            {sent ? (
+              <p className="sent" role="status">
+                <Check size={18} aria-hidden style={{ flex: 'none', marginTop: 3 }} />
+                Your project details are in a new email, ready to send from your mail app. We reply
+                within one business day.
+              </p>
+            ) : (
+              <button type="submit" className="btn btn--primary" style={{ justifySelf: 'start' }}>
+                Send project details
+                <ArrowRight size={18} aria-hidden />
+              </button>
+            )}
+          </form>
+        </div>
       </div>
     </section>
   );
