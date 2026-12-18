@@ -35,7 +35,7 @@ export const projects: ProjectItem[] = [
     name: 'DJ Lidan',
     meta: 'Artist website and booking',
     outcome: 'Mixes, live dates and a gallery, built to book shows for a progressive house DJ.',
-    image: '/projects/dj-Lidan.png',
+    image: '/projects/dj-lidan.png',
     url: 'https://lidanmusic.com',
   },
   {
